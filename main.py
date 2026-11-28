@@ -209,7 +209,7 @@ def desenhar_orbital(orbital: Orbital) -> None:
     gl.glPushMatrix()
 
     gl.glTranslatef(*orbital.pos)
-    gl.glColor3f(*WIN_FG_COLOR)
+    gl.glColor3f(*orbital.cor)
 
     match viewmode_atual:
         case ViewMode.WIRE:

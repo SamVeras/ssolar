@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from enum import Enum, auto
 from typing import NamedTuple, Self
 
+from numpy.random import uniform
+
 # ======================================================== #
 
 
@@ -18,9 +20,14 @@ class ViewMode(Enum):
 
 
 class Color(NamedTuple):
-    r: float
-    g: float
-    b: float
+    r: float = 1.0
+    g: float = 1.0
+    b: float = 1.0
+
+    @staticmethod
+    def rand() -> "Color":
+        """Gera uma cor aleatória."""
+        return Color(uniform(0, 1), uniform(0, 1), uniform(0, 1))
 
 
 @dataclass(frozen=True)

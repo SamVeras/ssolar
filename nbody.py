@@ -1,7 +1,8 @@
 import math
 from dataclasses import dataclass, field
-from classes import Point3D
 from typing import ClassVar
+
+from classes import Color, Point3D
 
 # densidade = massa / volume
 # volume = (4/3) * pi * raio^3
@@ -58,6 +59,7 @@ class Orbital:
     densidade: float = DENSIDADE_PADRAO  # Densidade do corpo (padrão: 1.0)
     raio: float = field(init=False)  # Raio da esfera do corpo, com base na massa e densidade
     nome: str = ""  # Nome do corpo (opcional, padrão: "Corpo #N" onde N é o número do corpo)
+    cor: Color = field(default_factory=Color.rand)  # Cor do corpo (padrão: branco)
 
     contador: ClassVar[int] = 0  # Contador de instâncias da classe Orbital
 
