@@ -1,0 +1,38 @@
+from classes import Color, NameMode, PointInt, ProjectionMode, ViewMode
+from constantes import AZIMUTE_PADRAO, ELEVACAO_PADRAO, FOV_PADRAO, WIN_BG_COLOR, WIN_FG_COLOR, ZOOM_PADRAO
+from nbody import SistemaOrbital
+
+# ======================================================== #
+#                     VARIÁVEIS GLOBAIS                    #
+# ======================================================== #
+
+sistema = SistemaOrbital()  # Instância do sistema n-body
+
+pausado: bool = False
+escala_tempo: float = 1.0
+tempo_acumulado: float = 0.0
+ultimo_tempo: float = -1.0
+
+projecao_atual = ProjectionMode.PERSPECTIVE
+viewmode_atual = ViewMode.SOLID
+namemode_atual = NameMode.ALL
+
+camera_azimute: float = AZIMUTE_PADRAO
+camera_elevacao: float = ELEVACAO_PADRAO
+camera_distancia: float = ZOOM_PADRAO
+camera_fov: float = FOV_PADRAO
+
+mouse_pressionado: bool = False
+mouse_anterior: PointInt = PointInt(0, 0)
+
+mostrar_grade: bool = True
+mostrar_eixos: bool = False
+# mostrar_guia: bool = True
+mostrar_trajetoria: bool = True
+mostrar_velocidade: bool = True
+mostrar_atracao: bool = True
+mostrar_vetores: bool = True
+
+# dark_mode: bool = True
+cor_fg: Color = WIN_FG_COLOR
+cor_bg: Color = WIN_BG_COLOR

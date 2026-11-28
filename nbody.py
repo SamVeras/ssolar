@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from typing import ClassVar
 
 from classes import Color, Point3D
+from constantes import DENSIDADE_PADRAO, GRAVITACAO, SUAVIZACAO, TRAJETORIA_MAX
 
 # densidade = massa / volume
 # volume = (4/3) * pi * raio^3
@@ -10,13 +11,6 @@ from classes import Color, Point3D
 
 # lei da gravitação universal: F = G * (m1 * m2) / (distancia^2)
 
-# ====================== CONSTANTES ====================== #
-# ESCALA: float = 500_000_000  # 1px = 500.000.000 metros (500 milhões de metros)
-DENSIDADE_PADRAO: float = 1.0  # Densidade padrão para corpos orbitais
-GRAVITACAO: float = 6.67430e-11  # Constante gravitacional universal [6.67430e-11]
-SUAVIZACAO: float = 100.0  # Fator de suavização para evitar singularidades na força gravitacional
-TRAJETORIA_MAX: int = 500  # Número máximo de pontos na trajetória de um corpo orbital
-TRAJETORIA_ALPHA: float = 0.4  # Maior transparência da trajetória
 # ================== FUNÇÕES AUXILIARES ================== #
 
 
