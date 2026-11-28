@@ -1,0 +1,456 @@
+import math
+
+# import numpy as np
+import OpenGL.GL as gl
+import OpenGL.GLU as glu
+import OpenGL.GLUT as glut
+
+# import OpenGL.GLU as glu
+from classes import Color, Point3D, ProjectionMode, ViewMode
+from nbody import Orbital, SistemaOrbital
+
+# ====================== CONSTANTES ====================== #
+
+# Janela
+WIN_TITLE: bytes = b"Interpolacao de Polinomios"
+WIN_WIDTH: int = 800
+WIN_HEIGHT: int = 600
+
+# Cores
+WIN_BG_COLOR: Color = Color(0.05, 0.05, 0.03)
+WIN_FG_COLOR: Color = Color(1 - 0.05, 1 - 0.05, 1 - 0.03)
+EIXO_X_COR: Color = Color(1.0, 0.0, 0.0)
+EIXO_Y_COR: Color = Color(0.0, 1.0, 0.0)
+EIXO_Z_COR: Color = Color(0.0, 0.0, 1.0)
+
+# Simulação
+UPDATE_RATE: float = 60.0  # Taxa de atualização do sistema por segundo
+DT: float = 1.0 / UPDATE_RATE  # Passo de integração do sistema (em segundos)
+TIMER: int = int(DT * 1000)  # Intervalo de tempo para o timer (em milissegundos)
+
+# Camera
+MOUSE_SENSIBILIDADE: float = 0.3
+DISTANCIA_CLIP: float = 10000.0
+AZIMUTE_PADRAO: float = 45.0
+ELEVACAO_PADRAO: float = 35.264
+ZOOM_PADRAO: float = 866.0
+ZOOM_PASSO: float = 50.0
+ZOOM_MAX: float = 5000.0
+ZOOM_MIN: float = 50.0
+FOV_PADRAO: float = 45.0
+FOV_PASSO: float = 1.0
+FOV_MAX: float = 120.0
+FOV_MIN: float = 1.0
+
+# Demonstração
+
+MASSA_TERRA: float = 5.9722e24
+DENSIDADE_TERRA: float = 5514.0
+MASSA_LUA: float = 7.342e22
+DENSIDADE_LUA: float = 3344.0
+MASSA_SOL: float = 1.98847e30
+DENSIDADE_SOL: float = 1408.0
+
+# =================== VARIÁVEIS GLOBAIS ================== #
+
+sistema = SistemaOrbital()  # Instância do sistema n-body
+
+projecao_atual = ProjectionMode.PERSPECTIVE
+viewmode_atual = ViewMode.SOLID
+
+camera_azimute: float = AZIMUTE_PADRAO
+camera_elevacao: float = ELEVACAO_PADRAO
+camera_distancia: float = ZOOM_PADRAO
+camera_fov: float = FOV_PADRAO
+
+mouse_pressionado: bool = False
+mouse_anterior: tuple[int, int] = (0, 0)
+
+
+# ================== FUNÇÕES AUXILIARES ================== #
+
+
+def inicializar_janela() -> int:
+    """Inicializa o OpenGL e a janela. Retorna o ID da janela criada."""
+    glut.glutInit()
+    glut.glutInitDisplayMode(glut.GLUT_DOUBLE | glut.GLUT_RGB | glut.GLUT_DEPTH | glut.GLUT_MULTISAMPLE)  # pyright: ignore
+    glut.glutInitWindowSize(WIN_WIDTH, WIN_HEIGHT)
+    id: int = glut.glutCreateWindow(WIN_TITLE)
+    gl.glClearColor(*WIN_BG_COLOR, 1.0)  # Define a cor de fundo da janela
+    gl.glEnable(gl.GL_DEPTH_TEST)
+    gl.glEnable(gl.GL_BLEND)
+    gl.glBlendFunc(gl.GL_SRC_ALPHA, gl.GL_ONE_MINUS_SRC_ALPHA)
+    return id
+
+
+def registrar_callbacks() -> None:
+    """Registra as funções de callback do OpenGL."""
+    glut.glutTimerFunc(TIMER, timer, 0)
+    glut.glutDisplayFunc(display)
+    glut.glutReshapeFunc(reshape)
+    glut.glutKeyboardFunc(keyboard)
+    glut.glutMouseFunc(mouse)
+    glut.glutMotionFunc(mouse_move)
+    glut.glutMouseWheelFunc(mouse_wheel)
+
+
+# def calcular_circulo(x: float, y: float, raio: float, segmentos=32) -> list[tuple[float, float]]:
+#     vertices = []
+
+#     for i in range(segmentos):
+#         angulo = math.tau * i / segmentos
+#         px = x + raio * math.cos(angulo)
+#         py = y + raio * math.sin(angulo)
+#         vertices.append((px, py))
+
+#     return vertices
+
+
+def desenhar_eixos(comprimento: float = 1000.0) -> None:
+    """Desenha os eixos X, Y e Z na tela."""
+
+    gl.glBegin(gl.GL_LINES)
+
+    # Eixo X (vermelho)
+    gl.glColor4f(*EIXO_X_COR, 1.0)
+    gl.glVertex3f(comprimento, 0, 0)
+    gl.glVertex3f(0, 0, 0)
+
+    gl.glColor4f(*EIXO_X_COR, 0.3)
+    gl.glVertex3f(0, 0, 0)
+    gl.glVertex3f(-comprimento, 0, 0)
+
+    # Eixo Y (verde)
+    gl.glColor4f(*EIXO_Y_COR, 1.0)
+    gl.glVertex3f(0, comprimento, 0)
+    gl.glVertex3f(0, 0, 0)
+
+    gl.glColor4f(*EIXO_Y_COR, 0.3)
+    gl.glVertex3f(0, 0, 0)
+    gl.glVertex3f(0, -comprimento, 0)
+
+    # Eixo Z (azul)
+    gl.glColor4f(*EIXO_Z_COR, 1.0)
+    gl.glVertex3f(0, 0, comprimento)
+    gl.glVertex3f(0, 0, 0)
+
+    gl.glColor4f(*EIXO_Z_COR, 0.3)
+    gl.glVertex3f(0, 0, 0)
+    gl.glVertex3f(0, 0, -comprimento)
+
+    gl.glEnd()
+
+
+def desenhar_grade(tamanho: float = 1000.0, passo: float = 50.0, cor: Color | None = None) -> None:
+    """Desenha uma grade no plano XY."""
+    if cor is None:
+        cor = Color(1.0, 1.0, 1.0)
+
+    gl.glColor4f(*cor, 0.1)
+
+    gl.glBegin(gl.GL_LINES)
+
+    x = -tamanho
+    while x <= tamanho:
+        if x == 0:
+            x += passo
+            continue
+
+        gl.glVertex3f(x, -tamanho, 0.0)
+        gl.glVertex3f(x, tamanho, 0.0)
+        x += passo
+
+    y = -tamanho
+    while y <= tamanho:
+        if y == 0:
+            y += passo
+            continue
+
+        gl.glVertex3f(-tamanho, y, 0.0)
+        gl.glVertex3f(tamanho, y, 0.0)
+        y += passo
+    gl.glEnd()
+
+
+def desenhar_guia(orbital: Orbital) -> None:
+    """Desenha a projeção do corpo no plano XY e suas guias até os eixos."""
+    x, y, z = orbital.pos
+
+    gl.glEnable(gl.GL_LINE_STIPPLE)
+
+    # Linha vertical do corpo até o plano XY
+    gl.glLineStipple(1, 0x3333)
+    gl.glColor4f(*EIXO_Z_COR, 0.7)
+    gl.glBegin(gl.GL_LINES)
+    gl.glVertex3f(x, y, z)
+    gl.glVertex3f(x, y, 0.0)
+    gl.glEnd()
+
+    # Linhas no plano XY até os eixos X e Y
+    gl.glLineStipple(1, 0x0F0F)
+    gl.glBegin(gl.GL_LINES)
+
+    # até o eixo X (ou seja, y = 0)
+    gl.glColor4f(*EIXO_Y_COR, 0.5)
+    gl.glVertex3f(x, y, 0.0)
+    gl.glVertex3f(x, 0.0, 0.0)
+
+    # até o eixo Y (ou seja, x = 0)
+    gl.glColor4f(*EIXO_X_COR, 0.5)
+    gl.glVertex3f(x, y, 0.0)
+    gl.glVertex3f(0.0, y, 0.0)
+
+    gl.glEnd()
+    gl.glDisable(gl.GL_LINE_STIPPLE)
+
+
+def desenhar_orbital(orbital: Orbital) -> None:
+    """Desenha um corpo orbital na tela."""
+    gl.glPushMatrix()
+
+    gl.glTranslatef(*orbital.pos)
+    gl.glColor3f(*WIN_FG_COLOR)
+
+    match viewmode_atual:
+        case ViewMode.WIRE:
+            glut.glutWireSphere(orbital.raio, 16, 8)
+        case ViewMode.SOLID:
+            glut.glutSolidSphere(orbital.raio, 16, 8)
+        case ViewMode.SOLID_WIRE:
+            glut.glutWireSphere(orbital.raio, 16, 8)
+            gl.glColor3f(*WIN_BG_COLOR)
+            glut.glutSolidSphere(orbital.raio * 0.95, 16, 8)
+
+    gl.glPopMatrix()
+
+    gl.glColor3f(*WIN_FG_COLOR)
+    offset = orbital.raio * -2  # Ajuste para posicionar o texto acima
+    gl.glRasterPos3f(orbital.pos.x + offset, orbital.pos.y, orbital.pos.z)
+    glut.glutBitmapString(glut.GLUT_BITMAP_HELVETICA_12, orbital.nome.encode("utf-8"))  # pyright: ignore
+
+
+def posicionar_camera() -> None:
+    """Posiciona a câmera na cena com base nos ângulos de azimute e elevação."""
+    az = math.radians(camera_azimute)
+    el = math.radians(camera_elevacao)
+
+    x = camera_distancia * math.cos(el) * math.cos(az)  # x = distancia * cos(elevacao) * cos(azimute)
+    y = camera_distancia * math.cos(el) * math.sin(az)  # y = distancia * cos(elevacao) * sin(azimute)
+    z = camera_distancia * math.sin(el)  # z = distancia * sin(elevacao)
+
+    glu.gluLookAt(x, y, z, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0)
+
+
+def atualizar_tela() -> None:
+    """Atualiza a tela chamando a função de display."""
+    glut.glutPostRedisplay()
+    reshape(glut.glutGet(glut.GLUT_WINDOW_WIDTH), glut.glutGet(glut.GLUT_WINDOW_HEIGHT))
+
+
+def clamp(n: float, smallest: float, largest: float) -> float:
+    return max(smallest, min(n, largest))
+
+
+# ======================= CALLBACKS ====================== #
+
+
+def timer(value: int) -> None:
+    sistema.atualizar(DT)
+    glut.glutPostRedisplay()
+    glut.glutTimerFunc(TIMER, timer, 0)
+
+
+def display() -> None:
+    gl.glClear(gl.GL_COLOR_BUFFER_BIT | gl.GL_DEPTH_BUFFER_BIT)  # pyright: ignore
+    gl.glMatrixMode(gl.GL_MODELVIEW)
+    gl.glLoadIdentity()
+
+    posicionar_camera()
+
+    desenhar_grade(tamanho=DISTANCIA_CLIP, passo=100)
+    desenhar_eixos(DISTANCIA_CLIP)
+
+    for corpo in sistema.corpos:
+        desenhar_orbital(corpo)
+        desenhar_guia(corpo)
+
+    glut.glutSwapBuffers()
+
+
+def reshape(width: int, height: int) -> None:
+    height = max(1, height)
+    width = max(1, width)
+
+    gl.glViewport(0, 0, width, height)
+
+    gl.glMatrixMode(gl.GL_PROJECTION)
+    gl.glLoadIdentity()
+
+    match projecao_atual:
+        case ProjectionMode.ORTHOGRAPHIC:
+            escala = camera_distancia / ZOOM_PADRAO
+            gl.glOrtho(
+                -width / 2 * escala,
+                width / 2 * escala,
+                -height / 2 * escala,
+                height / 2 * escala,
+                -DISTANCIA_CLIP,
+                DISTANCIA_CLIP,
+            )
+
+        case ProjectionMode.PERSPECTIVE:
+            glu.gluPerspective(camera_fov, width / height, 1.0, DISTANCIA_CLIP)
+
+        case _:
+            raise ValueError(f"Projeção desconhecida.: {projecao_atual}")
+
+    gl.glMatrixMode(gl.GL_MODELVIEW)
+    gl.glLoadIdentity()
+
+
+def keyboard(key: bytes, x: int, y: int) -> None:
+    if key == b"\x1b" or key == b"q":
+        glut.glutLeaveMainLoop()
+
+    if key == b"p":
+        # Muda entre projeçç~ao ortográfica e perspectiva
+        global projecao_atual
+        if projecao_atual == ProjectionMode.ORTHOGRAPHIC:
+            projecao_atual = ProjectionMode.PERSPECTIVE
+        else:
+            projecao_atual = ProjectionMode.ORTHOGRAPHIC
+
+        atualizar_tela()
+
+    if key == b"v":
+        # Muda modo de visualização de sólidos
+        global viewmode_atual
+        if viewmode_atual == ViewMode.WIRE:
+            viewmode_atual = ViewMode.SOLID
+        elif viewmode_atual == ViewMode.SOLID:
+            viewmode_atual = ViewMode.SOLID_WIRE
+        else:
+            viewmode_atual = ViewMode.WIRE
+
+        atualizar_tela()
+
+    if key == b"r":
+        # Reseta posição e zoom da camera
+        global camera_azimute, camera_elevacao, camera_distancia
+        camera_azimute = AZIMUTE_PADRAO
+        camera_elevacao = ELEVACAO_PADRAO
+        camera_distancia = ZOOM_PADRAO
+        atualizar_tela()
+
+    if key == b"f":
+        # Reseta FOV para o valor padrão
+        global camera_fov
+        camera_fov = FOV_PADRAO
+        atualizar_tela()
+
+
+def mouse(button: int, state: int, x: int, y: int) -> None:
+    global mouse_pressionado, mouse_anterior
+
+    if button == glut.GLUT_LEFT_BUTTON:
+        mouse_pressionado = state == glut.GLUT_DOWN
+        mouse_anterior = (x, y)
+
+
+def mouse_move(x: int, y: int) -> None:
+    global camera_azimute, camera_elevacao, mouse_anterior
+
+    if not mouse_pressionado:
+        return
+
+    dx = x - mouse_anterior[0]
+    dy = y - mouse_anterior[1]
+
+    camera_azimute -= dx * MOUSE_SENSIBILIDADE
+    camera_elevacao += dy * MOUSE_SENSIBILIDADE
+
+    # Evita que a câmera ultrapasse os polos
+    camera_elevacao = max(-89.0, min(89.0, camera_elevacao))
+
+    mouse_anterior = (x, y)
+    glut.glutPostRedisplay()
+
+
+def mouse_wheel(button: int, dir: int, x: int, y: int) -> None:
+
+    mod = glut.glutGetModifiers()
+
+    # Scroll Padrão: Zoom
+
+    if mod & glut.GLUT_ACTIVE_SHIFT:
+        global camera_fov
+        if dir > 0:
+            camera_fov -= FOV_PASSO
+        else:
+            camera_fov += FOV_PASSO
+        camera_fov = clamp(camera_fov, FOV_MIN, FOV_MAX)
+
+    else:
+        global camera_distancia
+        if dir > 0:
+            camera_distancia -= ZOOM_PASSO
+        else:
+            camera_distancia += ZOOM_PASSO
+        camera_distancia = clamp(camera_distancia, ZOOM_MIN, ZOOM_MAX)
+
+    atualizar_tela()
+
+
+# ========================= MAIN ========================= #
+
+
+def main() -> None:
+    """Função principal do programa."""
+    if inicializar_janela() < 1:
+        raise RuntimeError("Erro ao criar a janela do OpenGL.")
+
+    registrar_callbacks()
+
+    # Adicionar Terra, Sol e Lua ao sistema
+
+    # terra = Orbital(
+    #     pos=Point3D(400.0, 300.0, 0.0),
+    #     vel=Point3D(0.0, 0.0, 0.0),
+    #     acc=Point3D(0.0, 0.0, 0.0),
+    #     massa=MASSA_TERRA,
+    #     densidade=DENSIDADE_TERRA,
+    # )
+
+    corpo_central = Orbital(
+        pos=Point3D(0.0, 0.0, 100.0),
+        vel=Point3D(0.0, 0.0, 0.0),
+        acc=Point3D(0.0, 0.0, 0.0),
+        massa=5.514e16,
+        densidade=5.9722e12,
+        nome="C1",
+    )
+    corpo_orbita1 = Orbital(
+        pos=Point3D(-150.0, 0, -10.0),
+        vel=Point3D(0.0, -150.0, 0.0),
+        acc=Point3D(0.0, 0.0, 0.0),
+        massa=5.514e16,
+        densidade=5.9722e12,
+        nome="B1",
+    )
+    corpo_orbita2 = Orbital(
+        pos=Point3D(150.0, 0.0, -50.0),
+        vel=Point3D(0.0, 150.0, 0.0),
+        acc=Point3D(0.0, 0.0, 0.0),
+        massa=5.514e16,
+        densidade=5.9722e12,
+        nome="B2",
+    )
+
+    sistema.adicionar_corpo(corpo_central)
+    sistema.adicionar_corpo(corpo_orbita1)
+    sistema.adicionar_corpo(corpo_orbita2)
+    glut.glutMainLoop()
+
+
+if __name__ == "__main__":
+    main()

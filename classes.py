@@ -1,0 +1,73 @@
+from collections.abc import Iterator
+from dataclasses import dataclass
+from enum import Enum, auto
+from typing import NamedTuple, Self
+
+# ======================================================== #
+
+
+class ProjectionMode(Enum):
+    ORTHOGRAPHIC = auto()
+    PERSPECTIVE = auto()
+
+
+class ViewMode(Enum):
+    WIRE = auto()
+    SOLID = auto()
+    SOLID_WIRE = auto()
+
+
+class Color(NamedTuple):
+    r: float
+    g: float
+    b: float
+
+
+@dataclass(frozen=True)
+class Point2D:
+    x: float
+    y: float
+
+    def __iter__(self) -> Iterator[float]:
+        yield self.x
+        yield self.y
+
+    def __add__(self, other: Self) -> Self:
+        return type(self)(self.x + other.x, self.y + other.y)
+
+    def __sub__(self, other: Self) -> Self:
+        return type(self)(self.x - other.x, self.y - other.y)
+
+    def __mul__(self, scalar: float) -> Self:
+        return type(self)(self.x * scalar, self.y * scalar)
+
+    def __truediv__(self, scalar: float) -> Self:
+        return type(self)(self.x / scalar, self.y / scalar)
+
+    __rmul__ = __mul__
+
+
+@dataclass(frozen=True)
+class Point3D:
+    x: float
+    y: float
+    z: float
+
+    def __iter__(self) -> Iterator[float]:
+        yield self.x
+        yield self.y
+        yield self.z
+
+    def __add__(self, other: Self) -> Self:
+        return type(self)(self.x + other.x, self.y + other.y, self.z + other.z)
+
+    def __sub__(self, other: Self) -> Self:
+        return type(self)(self.x - other.x, self.y - other.y, self.z - other.z)
+
+    def __mul__(self, scalar: float) -> Self:
+        return type(self)(self.x * scalar, self.y * scalar, self.z * scalar)
+
+    def __truediv__(self, scalar: float) -> Self:
+        return type(self)(self.x / scalar, self.y / scalar, self.z / scalar)
+
+    __rmul__ = __mul__
