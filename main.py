@@ -6,7 +6,7 @@ import OpenGL.GLU as glu
 import OpenGL.GLUT as glut
 
 # import OpenGL.GLU as glu
-from classes import Color, Point2D, Point3D, PointInt, ProjectionMode, ViewMode
+from classes import Color, NameMode, Point2D, Point3D, PointInt, ProjectionMode, ViewMode
 from nbody import TRAJETORIA_ALPHA, Orbital, SistemaOrbital
 
 # TODO besteira: toggle de modo dark/light?
@@ -75,6 +75,7 @@ ultimo_tempo: float = -1.0
 
 projecao_atual = ProjectionMode.PERSPECTIVE
 viewmode_atual = ViewMode.SOLID
+namemode_atual = NameMode.NEAR
 
 camera_azimute: float = AZIMUTE_PADRAO
 camera_elevacao: float = ELEVACAO_PADRAO
@@ -88,7 +89,6 @@ mostrar_grade: bool = True
 mostrar_eixos: bool = False
 # mostrar_guia: bool = True
 mostrar_trajetoria: bool = True
-mostrar_nomes: bool = True
 mostrar_velocidade: bool = True
 mostrar_atracao: bool = True
 mostrar_vetores: bool = True
@@ -279,12 +279,11 @@ def desenhar_vetor(pos: Point3D, vetor: Point3D, cor: Color | None = None, compr
 
 def desenhar_nome(orbital: Orbital) -> None:
     """Desenha o nome do corpo orbital na tela."""
-    if not mostrar_nomes:
+    if namemode_atual == NameMode.NONE:
         return
 
-    d = distancia_mouse_ponto3d(orbital.pos, mouse_anterior.x, mouse_anterior.y)
-    print(mouse_anterior)
-    if d > DISTANCIA_MOUSE_NOMES:
+    dist = distancia_mouse_ponto3d(orbital.pos, mouse_anterior.x, mouse_anterior.y)
+    if namemode_atual == NameMode.NEAR and dist > DISTANCIA_MOUSE_NOMES:
         return
 
     fonte = glut.GLUT_BITMAP_HELVETICA_12  # pyright: ignore
@@ -572,8 +571,14 @@ def keyboard(key: bytes, x: int, y: int) -> None:
         atualizar_tela()
 
     if key == b"h":
-        global mostrar_nomes
-        mostrar_nomes = not mostrar_nomes
+        global namemode_atual
+        if namemode_atual == NameMode.ALL:
+            namemode_atual = NameMode.NEAR
+        elif namemode_atual == NameMode.NEAR:
+            namemode_atual = NameMode.NONE
+        else:
+            namemode_atual = NameMode.ALL
+
         atualizar_tela()
 
     if key == b"z":

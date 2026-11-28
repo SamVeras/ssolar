@@ -19,6 +19,12 @@ class ViewMode(Enum):
     SOLID_WIRE = auto()
 
 
+class NameMode(Enum):
+    NONE = auto()
+    NEAR = auto()
+    ALL = auto()
+
+
 class Color(NamedTuple):
     r: float = 1.0
     g: float = 1.0
