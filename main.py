@@ -9,13 +9,14 @@ import OpenGL.GLUT as glut
 from classes import Color, Point3D, ProjectionMode, ViewMode
 from nbody import TRAJETORIA_ALPHA, Orbital, SistemaOrbital
 
-# TODO mostrar a rota da trajetoria de cada corpo (com uma linha tracejada?)
-# TODO mostrar representações de vetores de atração?
-# TODO mostrar representações de vetores de velocidade? com uma flechinha
 # TODO besteira: toggle de modo dark/light?
 # TODO importante: consertar questão de escala para poder representar corpos com massas, densidades e distâncias realistas
 # TODO alterar velocidade de simulação (com os numeros 1, 2, 3, 4), talvez 1x, 2x, 4x, 8x, etc.
+# TODO adicionar algum tipo de painel de interface? para mudar as opções todas
+# TODO adicionar um display de comandos (F1) para mostrar os comandos e atalhos do programa
 # ====================== CONSTANTES ====================== #
+
+ESPESSURA_LINHAS: float = 1.5  # Espessura das linhas desenhadas na tela
 
 # Janela
 WIN_TITLE: bytes = b"Interpolacao de Polinomios"
@@ -67,6 +68,8 @@ DISTANCIA_TERRA_LUA: float = 384_400_000.0
 
 sistema = SistemaOrbital()  # Instância do sistema n-body
 
+pausado: bool = False
+
 projecao_atual = ProjectionMode.PERSPECTIVE
 viewmode_atual = ViewMode.SOLID
 
@@ -99,6 +102,7 @@ def inicializar_janela() -> int:
     gl.glClearColor(*WIN_BG_COLOR, 1.0)  # Define a cor de fundo da janela
     gl.glEnable(gl.GL_DEPTH_TEST)
     gl.glEnable(gl.GL_BLEND)
+    gl.glLineWidth(ESPESSURA_LINHAS)
     gl.glBlendFunc(gl.GL_SRC_ALPHA, gl.GL_ONE_MINUS_SRC_ALPHA)
     return id
 
@@ -112,18 +116,6 @@ def registrar_callbacks() -> None:
     glut.glutMouseFunc(mouse)
     glut.glutMotionFunc(mouse_move)
     glut.glutMouseWheelFunc(mouse_wheel)
-
-
-# def calcular_circulo(x: float, y: float, raio: float, segmentos=32) -> list[tuple[float, float]]:
-#     vertices = []
-
-#     for i in range(segmentos):
-#         angulo = math.tau * i / segmentos
-#         px = x + raio * math.cos(angulo)
-#         py = y + raio * math.sin(angulo)
-#         vertices.append((px, py))
-
-#     return vertices
 
 
 def desenhar_eixos(comprimento: float = 1000.0) -> None:
@@ -340,7 +332,6 @@ def desenhar_orbital(orbital: Orbital) -> None:
 
     gl.glPopMatrix()
 
-    # TODO posicionar o nome corretamente
     # TODO mostrar nome só com mouse over? e/ou toggle pra mostrar nomes o tempo todo
     desenhar_nome(orbital)
 
@@ -382,7 +373,8 @@ def normalizar(v: Point3D) -> Point3D:
 
 
 def timer(value: int) -> None:
-    sistema.atualizar(DT)
+    if not pausado:
+        sistema.atualizar(DT)
     glut.glutPostRedisplay()
     glut.glutTimerFunc(TIMER, timer, 0)
 
@@ -461,6 +453,12 @@ def keyboard(key: bytes, x: int, y: int) -> None:
         else:
             viewmode_atual = ViewMode.WIRE
 
+        atualizar_tela()
+
+    if key == b" ":
+        # Pausa ou retoma a simulação
+        global pausado
+        pausado = not pausado
         atualizar_tela()
 
     if key == b"r":
