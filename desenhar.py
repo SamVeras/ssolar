@@ -33,10 +33,8 @@ def desenhar_interface() -> None:
 
     # ==================================================== #
 
-    gl.glColor3f(1, 1, 1)
-    gl.glRasterPos2f(20, altura - 30)
-    glut.glutBitmapString(glut.GLUT_BITMAP_HELVETICA_12, b"Simulacao N-Body")  # pyright: ignore
-
+    desenhar_texto("Simulação N-Body", 20, altura - 30, cor=e.cor_fg)
+    desenhar_texto(f"FPS: {e.fps:.2f}", 20, altura - 50, cor=e.cor_fg)
     for corpo, pos in posicoes:
         if pos is not None:
             desenhar_nome(corpo, pos)
@@ -50,6 +48,14 @@ def desenhar_interface() -> None:
     gl.glMatrixMode(gl.GL_PROJECTION)
     gl.glPopMatrix()
     gl.glMatrixMode(gl.GL_MODELVIEW)
+
+
+def desenhar_texto(texto: str, x: float, y: float, cor: Color | None = None) -> None:
+    if cor is not None:
+        gl.glColor3f(*cor)
+
+    gl.glRasterPos2f(x, y)
+    glut.glutBitmapString(FONTE, texto.encode("latin-1", errors="replace"))
 
 
 def desenhar_eixos(comprimento: float = 1000.0) -> None:
@@ -218,7 +224,7 @@ def desenhar_nome(orbital: Orbital, pos: Point2D | None) -> None:
     if e.namemode_atual == NameMode.NEAR and dist >= DISTANCIA_MOUSE_NOMES:
         return
 
-    fonte = glut.GLUT_BITMAP_HELVETICA_12  # pyright: ignore
+    fonte = FONTE
     texto = orbital.nome.encode("utf-8")
     largura = sum(glut.glutBitmapWidth(fonte, c) for c in texto)
     offset = 20  # Ajuste para posicionar o texto acima
@@ -227,7 +233,7 @@ def desenhar_nome(orbital: Orbital, pos: Point2D | None) -> None:
     gl.glColor3f(*e.cor_fg)
     gl.glRasterPos2f(pos.x, altura - pos.y)  # centralizar
     gl.glBitmap(0, 0, 0, 0, -largura / 2, offset, None)  # centralizar
-    glut.glutBitmapString(glut.GLUT_BITMAP_HELVETICA_12, orbital.nome.encode("utf-8"))  # pyright: ignore
+    glut.glutBitmapString(FONTE, orbital.nome.encode("utf-8"))
 
 
 def desenhar_velocidade(orbital: Orbital) -> None:

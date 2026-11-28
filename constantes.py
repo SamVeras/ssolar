@@ -1,5 +1,8 @@
+import OpenGL.GLUT as glut
+
 from classes import Color
 
+FONTE = glut.GLUT_BITMAP_HELVETICA_12  # pyright: ignore
 ESPESSURA_LINHAS: float = 1.5  # Espessura das linhas desenhadas na tela
 DISTANCIA_MOUSE_NOMES: int = 20  # Distância do mouse para mostrar o nome do corpo (em pixels)
 TRAJETORIA_MAX: int = 500  # Número máximo de pontos na trajetória de um corpo orbital
@@ -7,8 +10,8 @@ TRAJETORIA_ALPHA: float = 0.4  # Maior transparência da trajetória
 
 # Janela
 WIN_TITLE: bytes = b"Interpolacao de Polinomios"
-WIN_WIDTH: int = 800
-WIN_HEIGHT: int = 600
+WIN_WIDTH: int = 1200
+WIN_HEIGHT: int = 800
 
 # Cores
 WIN_BG_COLOR: Color = Color(0.05, 0.05, 0.03)
@@ -21,9 +24,10 @@ VEL_COR: Color = Color(0.0, 1.0, 1.0)  # Cor do vetor de velocidade
 ATRACAO_COR: Color = Color(1.0, 1.0, 0.0)  # Cor do vetor de atração
 
 # Simulação
-UPDATE_RATE: float = 60.0  # Taxa de atualização do sistema por segundo
+UPDATE_RATE: float = 120.0  # Taxa de atualização do sistema por segundo
 DT: float = 1.0 / UPDATE_RATE  # Passo de integração do sistema (em segundos)
 TIMER: int = int(DT * 1000)  # Intervalo de tempo para o timer (em milissegundos)
+FPS_UPDATE_RATE: int = 6  # Quantas vezes por segundo o FPS é atualizado na tela
 
 # Física
 # ESCALA: float = 500_000_000  # 1px = 500.000.000 metros (500 milhões de metros)

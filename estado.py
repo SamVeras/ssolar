@@ -1,3 +1,5 @@
+import time
+
 from classes import Color, NameMode, PointInt, ProjectionMode, ViewMode
 from constantes import AZIMUTE_PADRAO, ELEVACAO_PADRAO, FOV_PADRAO, WIN_BG_COLOR, WIN_FG_COLOR, ZOOM_PADRAO
 from nbody import SistemaOrbital
@@ -12,6 +14,10 @@ pausado: bool = False
 escala_tempo: float = 1.0
 tempo_acumulado: float = 0.0
 ultimo_tempo: float = -1.0
+
+fps: float = 0.0
+frame_count: int = 0
+ultimo_fps: float = time.perf_counter()
 
 projecao_atual = ProjectionMode.PERSPECTIVE
 viewmode_atual = ViewMode.SOLID

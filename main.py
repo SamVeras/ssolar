@@ -1,4 +1,5 @@
 import math
+import time
 
 import OpenGL.GL as gl
 import OpenGL.GLU as glu
@@ -60,8 +61,20 @@ def posicionar_camera() -> None:
 
 def atualizar_tela() -> None:
     """Atualiza a tela chamando a função de display."""
-    glut.glutPostRedisplay()
+    # glut.glutPostRedisplay()
     reshape(glut.glutGet(glut.GLUT_WINDOW_WIDTH), glut.glutGet(glut.GLUT_WINDOW_HEIGHT))
+
+
+def calcular_fps() -> None:
+    """Calcula o FPS (frames por segundo) da simulação."""
+    e.frame_count += 1
+    tempo_atual = time.perf_counter()
+    delta_tempo = tempo_atual - e.ultimo_fps
+
+    if delta_tempo >= 1.0 / FPS_UPDATE_RATE:
+        e.fps = e.frame_count / delta_tempo
+        e.frame_count = 0
+        e.ultimo_fps = tempo_atual
 
 
 # ======================================================== #
@@ -103,6 +116,8 @@ def display() -> None:
         desenhar_orbital(corpo)
         desenhar_guia(corpo)
         desenhar_vetores(corpo)
+
+    calcular_fps()
 
     desenhar_interface()
 
@@ -261,7 +276,7 @@ def mouse_move(x: int, y: int) -> None:
     # Evita que a câmera ultrapasse os polos
     e.camera_elevacao = max(-89.0, min(89.0, e.camera_elevacao))
 
-    glut.glutPostRedisplay()
+    atualizar_tela()
     e.mouse_anterior = PointInt(x, y)
 
 
