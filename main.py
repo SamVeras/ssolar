@@ -14,7 +14,7 @@ from nbody import Orbital, SistemaOrbital
 # TODO mostrar representações de vetores de velocidade? com uma flechinha
 # TODO besteira: toggle de modo dark/light?
 # TODO importante: consertar questão de escala para poder representar corpos com massas, densidades e distâncias realistas
-
+# TODO alterar velocidade de simulação (com os numeros 1, 2, 3, 4), talvez 1x, 2x, 4x, 8x, etc.
 # ====================== CONSTANTES ====================== #
 
 # Janela
