@@ -29,6 +29,9 @@ EIXO_X_COR: Color = Color(1.0, 0.0, 0.0)
 EIXO_Y_COR: Color = Color(0.0, 1.0, 0.0)
 EIXO_Z_COR: Color = Color(0.0, 0.0, 1.0)
 
+VEL_COR: Color = Color(0.0, 1.0, 1.0)  # Cor do vetor de velocidade
+ATRACAO_COR: Color = Color(1.0, 1.0, 0.0)  # Cor do vetor de atração
+
 # Simulação
 UPDATE_RATE: float = 60.0  # Taxa de atualização do sistema por segundo
 DT: float = 1.0 / UPDATE_RATE  # Passo de integração do sistema (em segundos)
@@ -47,6 +50,7 @@ FOV_PADRAO: float = 45.0
 FOV_PASSO: float = 1.0
 FOV_MAX: float = 120.0
 FOV_MIN: float = 1.0
+VETORES_ESCALA: float = 0.5  # Escala para visualização dos vetores dos corpos
 
 # Demonstração
 
@@ -79,6 +83,9 @@ mostrar_eixos: bool = False
 # mostrar_guia: bool = True
 mostrar_trajetoria: bool = True
 mostrar_nomes: bool = True
+mostrar_velocidade: bool = True
+mostrar_atracao: bool = True
+mostrar_vetores: bool = True
 
 # ================== FUNÇÕES AUXILIARES ================== #
 
@@ -259,6 +266,22 @@ def desenhar_trajetoria(orbital: Orbital) -> None:
     # gl.glDisable(gl.GL_LINE_STIPPLE)
 
 
+def desenhar_vetor(pos: Point3D, vetor: Point3D, cor: Color | None = None, comprimento: float = 0.0) -> None:
+    """Desenha um vetor a partir de uma posição inicial."""
+    if cor is None:
+        cor = Color.rand()
+
+    # Se o comprimento for zero ou menor, nós mostramos o vetor com seu comprimento original.
+    if comprimento > 0.0:
+        vetor = normalizar(vetor) * comprimento
+
+    gl.glColor4f(*cor, 1.0)
+    gl.glBegin(gl.GL_LINES)
+    gl.glVertex3f(*pos)
+    gl.glVertex3f(*(pos + vetor))
+    gl.glEnd()
+
+
 def desenhar_nome(orbital: Orbital) -> None:
     """Desenha o nome do corpo orbital na tela."""
     if not mostrar_nomes:
@@ -273,6 +296,29 @@ def desenhar_nome(orbital: Orbital) -> None:
     gl.glRasterPos3f(orbital.pos.x, orbital.pos.y, orbital.pos.z + offset)
     gl.glBitmap(0, 0, 0, 0, -largura / 2, 0, None)  # centralizar
     glut.glutBitmapString(glut.GLUT_BITMAP_HELVETICA_12, orbital.nome.encode("utf-8"))  # pyright: ignore
+
+
+def desenhar_velocidade(orbital: Orbital) -> None:
+    """Desenha o vetor de velocidade do corpo orbital."""
+    if not mostrar_velocidade:
+        return
+    desenhar_vetor(orbital.pos, orbital.vel * VETORES_ESCALA, cor=VEL_COR)
+
+
+def desenhar_atracao(orbital: Orbital) -> None:
+    """Desenha o vetor de atração do corpo orbital."""
+    if not mostrar_atracao:
+        return
+    desenhar_vetor(orbital.pos, orbital.ultima_forca * VETORES_ESCALA, cor=ATRACAO_COR)
+
+
+def desenhar_vetores(orbital: Orbital) -> None:
+    """Desenha os vetores de velocidade, aceleração e atração do corpo orbital."""
+    if not mostrar_vetores:
+        return
+
+    desenhar_velocidade(orbital)
+    desenhar_atracao(orbital)
 
 
 def desenhar_orbital(orbital: Orbital) -> None:
@@ -321,6 +367,17 @@ def clamp(n: float, smallest: float, largest: float) -> float:
     return max(smallest, min(n, largest))
 
 
+def magnitude(v: Point3D) -> float:
+    return math.sqrt(v.x**2 + v.y**2 + v.z**2)
+
+
+def normalizar(v: Point3D) -> Point3D:
+    mag = magnitude(v)
+    if mag == 0:
+        return Point3D(0.0, 0.0, 0.0)
+    return Point3D(v.x / mag, v.y / mag, v.z / mag)
+
+
 # ======================= CALLBACKS ====================== #
 
 
@@ -344,6 +401,7 @@ def display() -> None:
         desenhar_trajetoria(corpo)
         desenhar_orbital(corpo)
         desenhar_guia(corpo)
+        desenhar_vetores(corpo)
 
     glut.glutSwapBuffers()
 
@@ -442,6 +500,21 @@ def keyboard(key: bytes, x: int, y: int) -> None:
     if key == b"h":
         global mostrar_nomes
         mostrar_nomes = not mostrar_nomes
+        atualizar_tela()
+
+    if key == b"z":
+        global mostrar_atracao
+        mostrar_atracao = not mostrar_atracao
+        atualizar_tela()
+
+    if key == b"x":
+        global mostrar_velocidade
+        mostrar_velocidade = not mostrar_velocidade
+        atualizar_tela()
+
+    if key == b"c":
+        global mostrar_vetores
+        mostrar_vetores = not mostrar_vetores
         atualizar_tela()
 
 

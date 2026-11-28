@@ -63,6 +63,7 @@ class Orbital:
     nome: str = ""  # Nome do corpo (opcional, padrão: "Corpo #N" onde N é o número do corpo)
     cor: Color = field(default_factory=Color.rand)  # Cor do corpo (padrão: branco)
     trajetoria: list[Point3D] = field(init=False, default_factory=list)
+    ultima_forca: Point3D = field(init=False, default_factory=lambda: Point3D(0.0, 0.0, 0.0))
 
     contador: ClassVar[int] = 0  # Contador de instâncias da classe Orbital
 
@@ -85,6 +86,7 @@ class Orbital:
         """Atualiza a posição e velocidade do corpo com base na aceleração e no tempo delta."""
         self.vel += self.acc * dt
         self.pos += self.vel * dt
+        self.ultima_forca = self.acc
         self.acc = Point3D(0.0, 0.0, 0.0)  # Reseta a aceleração após a atualização
         self.adicionar_trajetoria(self.pos)
 
