@@ -110,12 +110,15 @@ class SistemaOrbital:
 
     def calcular_forcas(self) -> None:
         """Calcula e aplica as forças gravitacionais entre todos os corpos do sistema."""
-        for i, corpo1 in enumerate(self.corpos):
-            for j, corpo2 in enumerate(self.corpos):
-                if i != j:
-                    forca = calcular_atracao(corpo1, corpo2)
-                    corpo1.aplicar_forca(forca)
-                    # TODO: Simplificar aplicação de força para corpo2, já que a força é oposta.
+        for i in range(len(self.corpos)):
+            for j in range(i + 1, len(self.corpos)):
+                corpo1 = self.corpos[i]
+                corpo2 = self.corpos[j]
+
+                forca = calcular_atracao(corpo1, corpo2)
+
+                corpo1.aplicar_forca(forca)
+                corpo2.aplicar_forca(-forca)
 
     def atualizar(self, dt: float) -> None:
         """Atualiza todos os corpos do sistema com base nas forças calculadas e no tempo delta."""

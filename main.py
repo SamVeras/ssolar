@@ -339,9 +339,6 @@ def desenhar_orbital(orbital: Orbital) -> None:
 
     gl.glPopMatrix()
 
-    # TODO mostrar nome só com mouse over? e/ou toggle pra mostrar nomes o tempo todo
-    desenhar_nome(orbital)
-
 
 def posicionar_camera() -> None:
     """Posiciona a câmera na cena com base nos ângulos de azimute e elevação."""
@@ -450,6 +447,7 @@ def display() -> None:
     for corpo in sistema.corpos:
         desenhar_trajetoria(corpo)
         desenhar_orbital(corpo)
+        desenhar_nome(corpo)
         desenhar_guia(corpo)
         desenhar_vetores(corpo)
 

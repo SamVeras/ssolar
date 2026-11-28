@@ -89,4 +89,7 @@ class Point3D:
     def __truediv__(self, scalar: float) -> Self:
         return type(self)(self.x / scalar, self.y / scalar, self.z / scalar)
 
+    def __neg__(self):
+        return type(self)(-self.x, -self.y, -self.z)
+
     __rmul__ = __mul__
