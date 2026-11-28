@@ -5,11 +5,12 @@ import OpenGL.GL as gl
 import OpenGL.GLU as glu
 import OpenGL.GLUT as glut
 
+import constantes as c
+import desenhar as d
 import estado as e
-from auxiliares import clamp
-from classes import NameMode, Point3D, PointInt, ProjectionMode, ViewMode
-from constantes import *
-from desenhar import *
+import fisica
+from auxiliares import clamp, distancia_2d, mundo_para_tela
+from classes import Color, NameMode, Point2D, Point3D, PointInt, ProjectionMode, ViewMode
 from nbody import Orbital
 
 # TODO importante: consertar questão de escala para poder representar corpos com massas, densidades e distâncias realistas
@@ -26,19 +27,19 @@ def inicializar_janela() -> int:
     """Inicializa o OpenGL e a janela. Retorna o ID da janela criada."""
     glut.glutInit()
     glut.glutInitDisplayMode(glut.GLUT_DOUBLE | glut.GLUT_RGB | glut.GLUT_DEPTH | glut.GLUT_MULTISAMPLE)  # pyright: ignore
-    glut.glutInitWindowSize(WIN_WIDTH, WIN_HEIGHT)
-    id: int = glut.glutCreateWindow(WIN_TITLE)
-    gl.glClearColor(*WIN_BG_COLOR, 1.0)  # Define a cor de fundo da janela
+    glut.glutInitWindowSize(c.WIN_WIDTH, c.WIN_HEIGHT)
+    id: int = glut.glutCreateWindow(c.WIN_TITLE)
+    gl.glClearColor(*c.WIN_BG_COLOR, 1.0)  # Define a cor de fundo da janela
     gl.glEnable(gl.GL_DEPTH_TEST)
     gl.glEnable(gl.GL_BLEND)
-    gl.glLineWidth(ESPESSURA_LINHAS)
+    gl.glLineWidth(c.ESPESSURA_LINHAS)
     gl.glBlendFunc(gl.GL_SRC_ALPHA, gl.GL_ONE_MINUS_SRC_ALPHA)
     return id
 
 
 def registrar_callbacks() -> None:
     """Registra as funções de callback do OpenGL."""
-    glut.glutTimerFunc(TIMER, timer, 0)
+    glut.glutTimerFunc(c.TIMER, timer, 0)
     glut.glutDisplayFunc(display)
     glut.glutReshapeFunc(reshape)
     glut.glutKeyboardFunc(keyboard)
@@ -72,7 +73,7 @@ def calcular_fps() -> None:
     tempo_atual = time.perf_counter()
     delta_tempo = tempo_atual - e.ultimo_fps
 
-    if delta_tempo >= 1.0 / FPS_UPDATE_RATE:
+    if delta_tempo >= 1.0 / fisica.PASSOS_POR_ANO:
         e.fps = e.frame_count / delta_tempo
         e.frame_count = 0
         e.ultimo_fps = tempo_atual
@@ -96,7 +97,7 @@ def selecionar_orbital(mouse_x: int, mouse_y: int) -> None:
             continue
         raio_2d = distancia_2d(pos_tela, borda)
 
-        if distancia <= raio_2d + DISTANCIA_CLICK:
+        if distancia <= raio_2d + c.DISTANCIA_CLICK:
             e.corpo_selecionado = corpo
             return
 
@@ -119,12 +120,12 @@ def timer(value: int) -> None:
 
     if not e.pausado:
         e.tempo_acumulado += delta_tempo * e.escala_tempo
-        while e.tempo_acumulado >= DT:
-            e.sistema.atualizar(DT)
-            e.tempo_acumulado -= DT
+        while e.tempo_acumulado >= fisica.DT:
+            e.sistema.atualizar(fisica.DT)
+            e.tempo_acumulado -= fisica.DT
 
     glut.glutPostRedisplay()
-    glut.glutTimerFunc(TIMER, timer, 0)
+    glut.glutTimerFunc(c.TIMER, timer, 0)
 
 
 def display() -> None:
@@ -133,20 +134,20 @@ def display() -> None:
     gl.glLoadIdentity()
 
     posicionar_camera()
-    gl.glScalef(ESCALA_ESPACIAL, ESCALA_ESPACIAL, ESCALA_ESPACIAL)
+    gl.glScalef(fisica.ESCALA_ESPACIAL, fisica.ESCALA_ESPACIAL, fisica.ESCALA_ESPACIAL)
 
-    desenhar_grade(cor=e.cor_fg, tamanho=TAMANHO_GRADE_EIXOS, passo=1)
-    desenhar_eixos(TAMANHO_GRADE_EIXOS)
+    d.desenhar_grade(cor=e.cor_fg, tamanho=c.TAMANHO_GRADE_EIXOS, passo=1)
+    d.desenhar_eixos(c.TAMANHO_GRADE_EIXOS)
 
     for corpo in e.sistema.corpos:
-        desenhar_trajetoria(corpo)
-        desenhar_orbital(corpo)
-        desenhar_guia(corpo)
-        desenhar_vetores(corpo)
+        d.desenhar_trajetoria(corpo)
+        d.desenhar_orbital(corpo)
+        d.desenhar_guia(corpo)
+        d.desenhar_vetores(corpo)
 
     calcular_fps()
 
-    desenhar_interface()
+    d.desenhar_interface()
 
     glut.glutSwapBuffers()
 
@@ -162,18 +163,18 @@ def reshape(width: int, height: int) -> None:
 
     match e.projecao_atual:
         case ProjectionMode.ORTHOGRAPHIC:
-            escala = e.camera_distancia / ZOOM_PADRAO
+            escala = e.camera_distancia / c.ZOOM_PADRAO
             gl.glOrtho(
                 -width / 2 * escala,
                 width / 2 * escala,
                 -height / 2 * escala,
                 height / 2 * escala,
-                -DISTANCIA_CLIP,
-                DISTANCIA_CLIP,
+                -c.DISTANCIA_CLIP,
+                c.DISTANCIA_CLIP,
             )
 
         case ProjectionMode.PERSPECTIVE:
-            glu.gluPerspective(e.camera_fov, width / height, 1.0, DISTANCIA_CLIP)
+            glu.gluPerspective(e.camera_fov, width / height, 1.0, c.DISTANCIA_CLIP)
 
         case _:
             raise ValueError(f"Projeção desconhecida.: {e.projecao_atual}")
@@ -238,13 +239,13 @@ def keyboard(key: bytes, x: int, y: int) -> None:
 
         case b"r":
             # Reseta posição e zoom da camera
-            e.camera_azimute = AZIMUTE_PADRAO
-            e.camera_elevacao = ELEVACAO_PADRAO
-            e.camera_distancia = ZOOM_PADRAO
+            e.camera_azimute = c.AZIMUTE_PADRAO
+            e.camera_elevacao = c.ELEVACAO_PADRAO
+            e.camera_distancia = c.ZOOM_PADRAO
 
         case b"f":
             # Reseta FOV para o valor padrão
-            e.camera_fov = FOV_PADRAO
+            e.camera_fov = c.FOV_PADRAO
 
         case b"g":
             e.mostrar_grade = not e.mostrar_grade
@@ -312,8 +313,8 @@ def mouse_move(x: int, y: int) -> None:
         e.mouse_arrastado = True
 
     if e.mouse_arrastado:
-        e.camera_azimute -= dx * MOUSE_SENSIBILIDADE
-        e.camera_elevacao += dy * MOUSE_SENSIBILIDADE
+        e.camera_azimute -= dx * c.MOUSE_SENSIBILIDADE
+        e.camera_elevacao += dy * c.MOUSE_SENSIBILIDADE
         # Evita que a câmera ultrapasse os polos
         e.camera_elevacao = max(-89.9999999, min(89.9999999, e.camera_elevacao))
 
@@ -330,17 +331,17 @@ def mouse_wheel(button: int, dir: int, x: int, y: int) -> None:
 
     if mod & glut.GLUT_ACTIVE_SHIFT:
         if dir > 0:
-            e.camera_fov -= FOV_PASSO
+            e.camera_fov -= c.FOV_PASSO
         else:
-            e.camera_fov += FOV_PASSO
-        e.camera_fov = clamp(e.camera_fov, FOV_MIN, FOV_MAX)
+            e.camera_fov += c.FOV_PASSO
+        e.camera_fov = clamp(e.camera_fov, c.FOV_MIN, c.FOV_MAX)
 
     else:
         if dir > 0:
-            e.camera_distancia -= ZOOM_PASSO
+            e.camera_distancia -= c.ZOOM_PASSO
         else:
-            e.camera_distancia += ZOOM_PASSO
-        e.camera_distancia = clamp(e.camera_distancia, ZOOM_MIN, ZOOM_MAX)
+            e.camera_distancia += c.ZOOM_PASSO
+        e.camera_distancia = clamp(e.camera_distancia, c.ZOOM_MIN, c.ZOOM_MAX)
 
     atualizar_tela()
 
@@ -372,8 +373,8 @@ def main() -> None:
             pos=Point3D(0.0, 0.0, 0.0),
             vel=Point3D(0.0, 0.0, 0.0),
             acc=Point3D(0.0, 0.0, 0.0),
-            massa=MASSA_SOL,
-            densidade=DENSIDADE_SOL,
+            massa=fisica.MASSA_SOL,
+            densidade=fisica.DENSIDADE_SOL,
             nome="Sol",
             cor=Color(0.922, 0.682, 0.204),
         )
@@ -383,8 +384,8 @@ def main() -> None:
             pos=Point3D(1.0, 0.0, 0.0),
             vel=Point3D(0.0, 2 * math.pi, 0.0),
             acc=Point3D(0.0, 0.0, 0.0),
-            massa=MASSA_TERRA,
-            densidade=DENSIDADE_TERRA,
+            massa=fisica.MASSA_TERRA,
+            densidade=fisica.DENSIDADE_TERRA,
             nome="Terra",
             cor=Color(0.031, 0.243, 0.741),
         )

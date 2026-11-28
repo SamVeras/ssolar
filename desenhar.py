@@ -2,10 +2,10 @@ import OpenGL.GL as gl
 import OpenGL.GLU as glu
 import OpenGL.GLUT as glut
 
+import constantes as c
 import estado as e
 from auxiliares import distancia_2d, magnitude, mundo_para_tela, normalizar
 from classes import Color, NameMode, Point2D, Point3D, ViewMode
-from constantes import *
 from nbody import Orbital
 
 FONTE = glut.GLUT_BITMAP_HELVETICA_12  # pyright: ignore
@@ -86,17 +86,17 @@ def desenhar_eixos(comprimento: float = 1000.0) -> None:
     ### Parte positiva dos eixos
     gl.glBegin(gl.GL_LINES)
     # Eixo X (vermelho)
-    gl.glColor4f(*EIXO_X_COR, 1.0)
+    gl.glColor4f(*c.EIXO_X_COR, 1.0)
     gl.glVertex3f(comprimento, 0, 0)
     gl.glVertex3f(0, 0, 0)
 
     # Eixos Y (verde)
-    gl.glColor4f(*EIXO_Y_COR, 1.0)
+    gl.glColor4f(*c.EIXO_Y_COR, 1.0)
     gl.glVertex3f(0, comprimento, 0)
     gl.glVertex3f(0, 0, 0)
 
     # Eixo Z (azul)
-    gl.glColor4f(*EIXO_Z_COR, 1.0)
+    gl.glColor4f(*c.EIXO_Z_COR, 1.0)
     gl.glVertex3f(0, 0, comprimento)
     gl.glVertex3f(0, 0, 0)
 
@@ -107,17 +107,17 @@ def desenhar_eixos(comprimento: float = 1000.0) -> None:
     ### Parte negativa dos eixos
     gl.glBegin(gl.GL_LINES)
     # Eixo X (vermelho)
-    gl.glColor4f(*EIXO_X_COR, 1.0)
+    gl.glColor4f(*c.EIXO_X_COR, 1.0)
     gl.glVertex3f(0, 0, 0)
     gl.glVertex3f(-comprimento, 0, 0)
 
     # Eixos Y (verde)
-    gl.glColor4f(*EIXO_Y_COR, 1.0)
+    gl.glColor4f(*c.EIXO_Y_COR, 1.0)
     gl.glVertex3f(0, 0, 0)
     gl.glVertex3f(0, -comprimento, 0)
 
     # Eixo Z (azul)
-    gl.glColor4f(*EIXO_Z_COR, 1.0)
+    gl.glColor4f(*c.EIXO_Z_COR, 1.0)
     gl.glVertex3f(0, 0, 0)
     gl.glVertex3f(0, 0, -comprimento)
 
@@ -170,7 +170,7 @@ def desenhar_guia(orbital: Orbital) -> None:
 
     # Linha vertical do corpo até o plano XY
     gl.glLineStipple(1, 0x3333)
-    gl.glColor4f(*EIXO_Z_COR, 0.7)
+    gl.glColor4f(*c.EIXO_Z_COR, 0.7)
     gl.glBegin(gl.GL_LINES)
     gl.glVertex3f(x, y, z)
     gl.glVertex3f(x, y, 0.0)
@@ -181,12 +181,12 @@ def desenhar_guia(orbital: Orbital) -> None:
     gl.glBegin(gl.GL_LINES)
 
     # até o eixo X (ou seja, y = 0)
-    gl.glColor4f(*EIXO_Y_COR, 0.5)
+    gl.glColor4f(*c.EIXO_Y_COR, 0.5)
     gl.glVertex3f(x, y, 0.0)
     gl.glVertex3f(x, 0.0, 0.0)
 
     # até o eixo Y (ou seja, x = 0)
-    gl.glColor4f(*EIXO_X_COR, 0.5)
+    gl.glColor4f(*c.EIXO_X_COR, 0.5)
     gl.glVertex3f(x, y, 0.0)
     gl.glVertex3f(0.0, y, 0.0)
 
@@ -208,7 +208,9 @@ def desenhar_trajetoria(orbital: Orbital) -> None:
     gl.glBegin(gl.GL_LINE_STRIP)
 
     for i, ponto in enumerate(orbital.trajetoria):
-        alpha = min(TRAJETORIA_ALPHA, i / len(orbital.trajetoria))  # 0.1 = 10% do comprimento da trajetória é gradiente
+        alpha = min(
+            c.TRAJETORIA_ALPHA, i / len(orbital.trajetoria)
+        )  # 0.1 = 10% do comprimento da trajetória é gradiente
         gl.glColor4f(*orbital.cor, alpha)  # Gradiente
         gl.glVertex3f(*ponto)
 
@@ -241,7 +243,7 @@ def desenhar_nome(orbital: Orbital, pos: Point2D | None) -> None:
         return  # ponto fora da tela
 
     dist = distancia_2d(pos, Point2D(e.mouse_anterior.x, e.mouse_anterior.y))
-    if e.namemode_atual == NameMode.NEAR and dist >= DISTANCIA_MOUSE_NOMES:
+    if e.namemode_atual == NameMode.NEAR and dist >= c.DISTANCIA_MOUSE_NOMES:
         return
 
     fonte = FONTE
@@ -260,14 +262,14 @@ def desenhar_velocidade(orbital: Orbital) -> None:
     """Desenha o vetor de velocidade do corpo orbital."""
     if not e.mostrar_velocidade:
         return
-    desenhar_vetor(orbital.pos, orbital.vel * VETORES_ESCALA, cor=VEL_COR)
+    desenhar_vetor(orbital.pos, orbital.vel * c.VETORES_ESCALA, cor=c.VEL_COR)
 
 
 def desenhar_atracao(orbital: Orbital) -> None:
     """Desenha o vetor de atração do corpo orbital."""
     if not e.mostrar_atracao:
         return
-    desenhar_vetor(orbital.pos, orbital.ultima_forca * VETORES_ESCALA, cor=ATRACAO_COR)
+    desenhar_vetor(orbital.pos, orbital.ultima_forca * c.VETORES_ESCALA, cor=c.ATRACAO_COR)
 
 
 def desenhar_vetores(orbital: Orbital) -> None:
@@ -293,7 +295,7 @@ def desenhar_orbital(orbital: Orbital) -> None:
             glut.glutSolidSphere(orbital.raio, 64, 32)
         case ViewMode.SOLID_WIRE:
             # gl.glColor3f(*cor_fg)
-            gl.glColor3f(*WIN_BG_COLOR)  # preto fica melhor em light e dark
+            gl.glColor3f(*c.WIN_BG_COLOR)  # preto fica melhor em light e dark
             glut.glutWireSphere(orbital.raio, 64, 32)
             gl.glColor3f(*orbital.cor)
             glut.glutSolidSphere(orbital.raio * 0.95, 64, 32)

@@ -3,21 +3,9 @@ from dataclasses import dataclass, field
 from typing import ClassVar
 
 from classes import Color, Point3D
-from constantes import GRAVITACAO, MASSA_SOLAR, SUAVIZACAO, TRAJETORIA_MAX, UA
-
-# densidade = massa / volume
-# volume = (4/3) * pi * raio^3
-# raio = cbrt((3 * massa) / (4 * pi * densidade))
-
-# lei da gravitação universal: F = G * (m1 * m2) / (distancia^2)
+from fisica import GRAVITACAO, MASSA_SOLAR, SUAVIZACAO, TRAJETORIA_MAX, UA
 
 # ================== FUNÇÕES AUXILIARES ================== #
-
-
-# def calcular_raio_2d(massa: float, densidade: float) -> float:
-#     """Calcula o raio de uma esfera em 2D com base na massa e densidade."""
-#     raio = math.sqrt(massa / (math.pi * densidade))
-#     return raio
 
 
 def calcular_raio(massa: float, densidade: float) -> float:
@@ -33,10 +21,6 @@ def calcular_atracao(o1: "Orbital", o2: "Orbital") -> Point3D:
     distancia_quadrada = vetor.x**2 + vetor.y**2 + vetor.z**2
 
     forca = GRAVITACAO * (o1.massa * o2.massa) / (distancia_quadrada + SUAVIZACAO**2) ** 1.5
-
-    # A suavização soma SUAVIZACAO^2 a distância ao quadrado evitando divisão por zero.  O expoente
-    # (3/2) junta a normalização do vetor à fórmula gravitacional suavizada, não precisandoo cálculo
-    # da distância e a normalização explícita do vetor.
 
     return vetor * forca
 
