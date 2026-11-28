@@ -117,36 +117,46 @@ def registrar_callbacks() -> None:
 def desenhar_eixos(comprimento: float = 1000.0) -> None:
     """Desenha os eixos X, Y e Z na tela."""
 
+    ### Parte positiva dos eixos
     gl.glBegin(gl.GL_LINES)
-
     # Eixo X (vermelho)
     gl.glColor4f(*EIXO_X_COR, 1.0)
     gl.glVertex3f(comprimento, 0, 0)
     gl.glVertex3f(0, 0, 0)
 
-    gl.glColor4f(*EIXO_X_COR, 0.3)
-    gl.glVertex3f(0, 0, 0)
-    gl.glVertex3f(-comprimento, 0, 0)
-
-    # Eixo Y (verde)
+    # Eixos Y (verde)
     gl.glColor4f(*EIXO_Y_COR, 1.0)
     gl.glVertex3f(0, comprimento, 0)
     gl.glVertex3f(0, 0, 0)
-
-    gl.glColor4f(*EIXO_Y_COR, 0.3)
-    gl.glVertex3f(0, 0, 0)
-    gl.glVertex3f(0, -comprimento, 0)
 
     # Eixo Z (azul)
     gl.glColor4f(*EIXO_Z_COR, 1.0)
     gl.glVertex3f(0, 0, comprimento)
     gl.glVertex3f(0, 0, 0)
 
-    gl.glColor4f(*EIXO_Z_COR, 0.3)
+    gl.glEnd()
+
+    gl.glEnable(gl.GL_LINE_STIPPLE)
+    gl.glLineStipple(1, 0x0101)
+    ### Parte negativa dos eixos
+    gl.glBegin(gl.GL_LINES)
+    # Eixo X (vermelho)
+    gl.glColor4f(*EIXO_X_COR, 1.0)
+    gl.glVertex3f(0, 0, 0)
+    gl.glVertex3f(-comprimento, 0, 0)
+
+    # Eixos Y (verde)
+    gl.glColor4f(*EIXO_Y_COR, 1.0)
+    gl.glVertex3f(0, 0, 0)
+    gl.glVertex3f(0, -comprimento, 0)
+
+    # Eixo Z (azul)
+    gl.glColor4f(*EIXO_Z_COR, 1.0)
     gl.glVertex3f(0, 0, 0)
     gl.glVertex3f(0, 0, -comprimento)
 
     gl.glEnd()
+    gl.glDisable(gl.GL_LINE_STIPPLE)
 
 
 def desenhar_grade(tamanho: float = 1000.0, passo: float = 50.0, cor: Color | None = None) -> None:
