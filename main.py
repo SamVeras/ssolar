@@ -74,6 +74,9 @@ camera_fov: float = FOV_PADRAO
 mouse_pressionado: bool = False
 mouse_anterior: tuple[int, int] = (0, 0)
 
+mostrar_grade: bool = True
+mostrar_eixos: bool = False
+# mostrar_guia: bool = True
 
 # ================== FUNÇÕES AUXILIARES ================== #
 
@@ -161,6 +164,9 @@ def desenhar_eixos(comprimento: float = 1000.0) -> None:
 
 def desenhar_grade(tamanho: float = 1000.0, passo: float = 50.0, cor: Color | None = None) -> None:
     """Desenha uma grade no plano XY."""
+    if not mostrar_grade:
+        return
+
     if cor is None:
         cor = Color(1.0, 1.0, 1.0)
 
@@ -192,6 +198,10 @@ def desenhar_grade(tamanho: float = 1000.0, passo: float = 50.0, cor: Color | No
 
 def desenhar_guia(orbital: Orbital) -> None:
     """Desenha a projeção do corpo no plano XY e suas guias até os eixos."""
+    # if not mostrar_guia:
+    if not mostrar_eixos:
+        return
+
     x, y, z = orbital.pos
 
     gl.glEnable(gl.GL_LINE_STIPPLE)
@@ -367,6 +377,21 @@ def keyboard(key: bytes, x: int, y: int) -> None:
         global camera_fov
         camera_fov = FOV_PADRAO
         atualizar_tela()
+
+    if key == b"g":
+        global mostrar_grade
+        mostrar_grade = not mostrar_grade
+        atualizar_tela()
+
+    if key == b"e":
+        global mostrar_eixos
+        mostrar_eixos = not mostrar_eixos
+        atualizar_tela()
+
+    # if key == b"h":
+    #     global mostrar_guia
+    #     mostrar_guia = not mostrar_guia
+    #     atualizar_tela()
 
 
 def mouse(button: int, state: int, x: int, y: int) -> None:
