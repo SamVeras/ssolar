@@ -15,6 +15,8 @@ from classes import Color, Point3D
 DENSIDADE_PADRAO: float = 1.0  # Densidade padrão para corpos orbitais
 GRAVITACAO: float = 6.67430e-11  # Constante gravitacional universal [6.67430e-11]
 SUAVIZACAO: float = 100.0  # Fator de suavização para evitar singularidades na força gravitacional
+TRAJETORIA_MAX: int = 2000  # Número máximo de pontos na trajetória de um corpo orbital
+TRAJETORIA_ALPHA: float = 0.5  # Maior transparência da trajetória
 
 # ================== FUNÇÕES AUXILIARES ================== #
 
@@ -60,6 +62,7 @@ class Orbital:
     raio: float = field(init=False)  # Raio da esfera do corpo, com base na massa e densidade
     nome: str = ""  # Nome do corpo (opcional, padrão: "Corpo #N" onde N é o número do corpo)
     cor: Color = field(default_factory=Color.rand)  # Cor do corpo (padrão: branco)
+    trajetoria: list[Point3D] = field(init=False, default_factory=list)
 
     contador: ClassVar[int] = 0  # Contador de instâncias da classe Orbital
 
@@ -67,6 +70,12 @@ class Orbital:
     def volume(self) -> float:
         """Calcula o volume da esfera do corpo com base na massa e densidade."""
         return self.massa / self.densidade
+
+    def adicionar_trajetoria(self, ponto: Point3D) -> None:
+        """Adiciona um ponto à trajetória do corpo."""
+        self.trajetoria.append(ponto)
+        if len(self.trajetoria) > TRAJETORIA_MAX:
+            self.trajetoria.pop(0)  # Remove o ponto mais antigo se exceder o limite
 
     def aplicar_forca(self, forca: Point3D) -> None:
         """Aplica uma força ao corpo, alterando sua aceleração."""
@@ -77,6 +86,7 @@ class Orbital:
         self.vel += self.acc * dt
         self.pos += self.vel * dt
         self.acc = Point3D(0.0, 0.0, 0.0)  # Reseta a aceleração após a atualização
+        self.adicionar_trajetoria(self.pos)
 
     def __post_init__(self):
         if not self.nome:
@@ -84,6 +94,7 @@ class Orbital:
             self.nome = f"Corpo #{Orbital.contador}"
 
         self.raio = calcular_raio(self.massa, self.densidade)
+        self.adicionar_trajetoria(self.pos)
 
 
 @dataclass

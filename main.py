@@ -7,7 +7,7 @@ import OpenGL.GLUT as glut
 
 # import OpenGL.GLU as glu
 from classes import Color, Point3D, ProjectionMode, ViewMode
-from nbody import Orbital, SistemaOrbital
+from nbody import TRAJETORIA_ALPHA, Orbital, SistemaOrbital
 
 # TODO mostrar a rota da trajetoria de cada corpo (com uma linha tracejada?)
 # TODO mostrar representações de vetores de atração?
@@ -77,6 +77,8 @@ mouse_anterior: tuple[int, int] = (0, 0)
 mostrar_grade: bool = True
 mostrar_eixos: bool = False
 # mostrar_guia: bool = True
+mostrar_trajetoria: bool = True
+mostrar_nomes: bool = True
 
 # ================== FUNÇÕES AUXILIARES ================== #
 
@@ -119,6 +121,8 @@ def registrar_callbacks() -> None:
 
 def desenhar_eixos(comprimento: float = 1000.0) -> None:
     """Desenha os eixos X, Y e Z na tela."""
+    if not mostrar_eixos:
+        return
 
     ### Parte positiva dos eixos
     gl.glBegin(gl.GL_LINES)
@@ -176,7 +180,7 @@ def desenhar_grade(tamanho: float = 1000.0, passo: float = 50.0, cor: Color | No
 
     x = -tamanho
     while x <= tamanho:
-        if x == 0:
+        if x == 0 and mostrar_eixos:
             x += passo
             continue
 
@@ -186,7 +190,7 @@ def desenhar_grade(tamanho: float = 1000.0, passo: float = 50.0, cor: Color | No
 
     y = -tamanho
     while y <= tamanho:
-        if y == 0:
+        if y == 0 and mostrar_eixos:
             y += passo
             continue
 
@@ -232,6 +236,45 @@ def desenhar_guia(orbital: Orbital) -> None:
     gl.glDisable(gl.GL_LINE_STIPPLE)
 
 
+def desenhar_trajetoria(orbital: Orbital) -> None:
+    """Desenha a trajetória do corpo orbital."""
+    if not mostrar_trajetoria:
+        return
+
+    if len(orbital.trajetoria) < 2:
+        return
+
+    # gl.glEnable(gl.GL_LINE_STIPPLE)
+    # gl.glLineStipple(2, 0xAAAA)
+    # gl.glColor4f(*orbital.cor, 1.0)
+    gl.glBegin(gl.GL_LINE_STRIP)
+
+    for i, ponto in enumerate(orbital.trajetoria):
+        progresso = i / len(orbital.trajetoria)
+        alpha = min(TRAJETORIA_ALPHA, progresso / 0.1)  # 0.1 = 10% do comprimento da trajetória é gradiente
+        gl.glColor4f(*orbital.cor, alpha)  # Gradiente
+        gl.glVertex3f(*ponto)
+
+    gl.glEnd()
+    # gl.glDisable(gl.GL_LINE_STIPPLE)
+
+
+def desenhar_nome(orbital: Orbital) -> None:
+    """Desenha o nome do corpo orbital na tela."""
+    if not mostrar_nomes:
+        return
+
+    fonte = glut.GLUT_BITMAP_HELVETICA_12  # pyright: ignore
+    texto = orbital.nome.encode("utf-8")
+    largura = sum(glut.glutBitmapWidth(fonte, c) for c in texto)
+    offset = orbital.raio * 2.0  # Ajuste para posicionar o texto acima
+
+    gl.glColor3f(*WIN_FG_COLOR)
+    gl.glRasterPos3f(orbital.pos.x, orbital.pos.y, orbital.pos.z + offset)
+    gl.glBitmap(0, 0, 0, 0, -largura / 2, 0, None)  # centralizar
+    glut.glutBitmapString(glut.GLUT_BITMAP_HELVETICA_12, orbital.nome.encode("utf-8"))  # pyright: ignore
+
+
 def desenhar_orbital(orbital: Orbital) -> None:
     """Desenha um corpo orbital na tela."""
     gl.glPushMatrix()
@@ -253,10 +296,7 @@ def desenhar_orbital(orbital: Orbital) -> None:
 
     # TODO posicionar o nome corretamente
     # TODO mostrar nome só com mouse over? e/ou toggle pra mostrar nomes o tempo todo
-    gl.glColor3f(*WIN_FG_COLOR)
-    offset = orbital.raio * -2  # Ajuste para posicionar o texto acima
-    gl.glRasterPos3f(orbital.pos.x + offset, orbital.pos.y, orbital.pos.z)
-    glut.glutBitmapString(glut.GLUT_BITMAP_HELVETICA_12, orbital.nome.encode("utf-8"))  # pyright: ignore
+    desenhar_nome(orbital)
 
 
 def posicionar_camera() -> None:
@@ -301,6 +341,7 @@ def display() -> None:
     desenhar_eixos(DISTANCIA_CLIP)
 
     for corpo in sistema.corpos:
+        desenhar_trajetoria(corpo)
         desenhar_orbital(corpo)
         desenhar_guia(corpo)
 
@@ -392,6 +433,16 @@ def keyboard(key: bytes, x: int, y: int) -> None:
     #     global mostrar_guia
     #     mostrar_guia = not mostrar_guia
     #     atualizar_tela()
+
+    if key == b"t":
+        global mostrar_trajetoria
+        mostrar_trajetoria = not mostrar_trajetoria
+        atualizar_tela()
+
+    if key == b"h":
+        global mostrar_nomes
+        mostrar_nomes = not mostrar_nomes
+        atualizar_tela()
 
 
 def mouse(button: int, state: int, x: int, y: int) -> None:
