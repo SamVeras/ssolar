@@ -9,6 +9,12 @@ import OpenGL.GLUT as glut
 from classes import Color, Point3D, ProjectionMode, ViewMode
 from nbody import Orbital, SistemaOrbital
 
+# TODO mostrar a rota da trajetoria de cada corpo (com uma linha tracejada?)
+# TODO mostrar representações de vetores de atração?
+# TODO mostrar representações de vetores de velocidade? com uma flechinha
+# TODO besteira: toggle de modo dark/light?
+# TODO importante: consertar questão de escala para poder representar corpos com massas, densidades e distâncias realistas
+
 # ====================== CONSTANTES ====================== #
 
 # Janela
@@ -50,6 +56,8 @@ MASSA_LUA: float = 7.342e22
 DENSIDADE_LUA: float = 3344.0
 MASSA_SOL: float = 1.98847e30
 DENSIDADE_SOL: float = 1408.0
+DISTANCIA_SOL_TERRA: float = 149_597_870_700.0
+DISTANCIA_TERRA_LUA: float = 384_400_000.0
 
 # =================== VARIÁVEIS GLOBAIS ================== #
 
@@ -223,6 +231,8 @@ def desenhar_orbital(orbital: Orbital) -> None:
 
     gl.glPopMatrix()
 
+    # TODO posicionar o nome corretamente
+    # TODO mostrar nome só com mouse over? e/ou toggle pra mostrar nomes o tempo todo
     gl.glColor3f(*WIN_FG_COLOR)
     offset = orbital.raio * -2  # Ajuste para posicionar o texto acima
     gl.glRasterPos3f(orbital.pos.x + offset, orbital.pos.y, orbital.pos.z)
