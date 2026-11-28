@@ -6,17 +6,17 @@ import OpenGL.GLU as glu
 import OpenGL.GLUT as glut
 
 # import OpenGL.GLU as glu
-from classes import Color, Point3D, ProjectionMode, ViewMode
+from classes import Color, Point2D, Point3D, PointInt, ProjectionMode, ViewMode
 from nbody import TRAJETORIA_ALPHA, Orbital, SistemaOrbital
 
 # TODO besteira: toggle de modo dark/light?
 # TODO importante: consertar questão de escala para poder representar corpos com massas, densidades e distâncias realistas
-# TODO alterar velocidade de simulação (com os numeros 1, 2, 3, 4), talvez 1x, 2x, 4x, 8x, etc.
 # TODO adicionar algum tipo de painel de interface? para mudar as opções todas
 # TODO adicionar um display de comandos (F1) para mostrar os comandos e atalhos do programa
 # ====================== CONSTANTES ====================== #
 
 ESPESSURA_LINHAS: float = 1.5  # Espessura das linhas desenhadas na tela
+DISTANCIA_MOUSE_NOMES: int = 20  # Distância do mouse para mostrar o nome do corpo (em pixels)
 
 # Janela
 WIN_TITLE: bytes = b"Interpolacao de Polinomios"
@@ -43,11 +43,11 @@ MOUSE_SENSIBILIDADE: float = 0.3
 DISTANCIA_CLIP: float = 10000.0
 AZIMUTE_PADRAO: float = 45.0
 ELEVACAO_PADRAO: float = 35.264
-ZOOM_PADRAO: float = 866.0
+ZOOM_PADRAO: float = 650.0
 ZOOM_PASSO: float = 50.0
 ZOOM_MAX: float = 5000.0
 ZOOM_MIN: float = 50.0
-FOV_PADRAO: float = 45.0
+FOV_PADRAO: float = 60.0
 FOV_PASSO: float = 1.0
 FOV_MAX: float = 120.0
 FOV_MIN: float = 1.0
@@ -82,7 +82,7 @@ camera_distancia: float = ZOOM_PADRAO
 camera_fov: float = FOV_PADRAO
 
 mouse_pressionado: bool = False
-mouse_anterior: tuple[int, int] = (0, 0)
+mouse_anterior: PointInt = PointInt(0, 0)
 
 mostrar_grade: bool = True
 mostrar_eixos: bool = False
@@ -118,6 +118,7 @@ def registrar_callbacks() -> None:
     glut.glutKeyboardFunc(keyboard)
     glut.glutMouseFunc(mouse)
     glut.glutMotionFunc(mouse_move)
+    glut.glutPassiveMotionFunc(mouse_passive)
     glut.glutMouseWheelFunc(mouse_wheel)
 
 
@@ -281,6 +282,11 @@ def desenhar_nome(orbital: Orbital) -> None:
     if not mostrar_nomes:
         return
 
+    d = distancia_mouse_ponto3d(orbital.pos, mouse_anterior.x, mouse_anterior.y)
+    print(mouse_anterior)
+    if d > DISTANCIA_MOUSE_NOMES:
+        return
+
     fonte = glut.GLUT_BITMAP_HELVETICA_12  # pyright: ignore
     texto = orbital.nome.encode("utf-8")
     largura = sum(glut.glutBitmapWidth(fonte, c) for c in texto)
@@ -356,20 +362,57 @@ def atualizar_tela() -> None:
     reshape(glut.glutGet(glut.GLUT_WINDOW_WIDTH), glut.glutGet(glut.GLUT_WINDOW_HEIGHT))
 
 
+def mundo_para_tela(pos: Point3D) -> Point2D | None:
+    """Converte coordenadas do mundo 3D para coordenadas da tela 2D."""
+    mm = gl.glGetDoublev(gl.GL_MODELVIEW_MATRIX)
+    pm = gl.glGetDoublev(gl.GL_PROJECTION_MATRIX)
+    vp = gl.glGetIntegerv(gl.GL_VIEWPORT)
+
+    x, y, z = glu.gluProject(*pos, mm, pm, vp)
+
+    if z < 0 or z > 1:
+        return None  # fora do plano de visão
+
+    return Point2D(x, vp[3] - y)  # inverte o eixo Y para coordenadas de tela
+
+
+def distancia_mouse_ponto3d(ponto: Point3D, mouse_x: int, mouse_y: int) -> float:
+    """Calcula a distância entre um ponto 3D e a posição do mouse na tela."""
+    ponto_tela = mundo_para_tela(ponto)
+    if ponto_tela is None:
+        return float("inf")  # ponto fora da tela
+
+    dx = ponto_tela.x - mouse_x
+    dy = ponto_tela.y - mouse_y
+    return math.sqrt(dx * dx + dy * dy)
+
+
 def clamp(n: float, smallest: float, largest: float) -> float:
+    """Limita um valor entre um mínimo e um máximo."""
     return max(smallest, min(n, largest))
 
 
 def magnitude(v: Point3D) -> float:
+    """Calcula a magnitude (norma) de um vetor 3D."""
     return math.sqrt(v.x**2 + v.y**2 + v.z**2)
 
 
 def normalizar(v: Point3D) -> Point3D:
+    """Normaliza um vetor 3D, retornando um vetor unitário na mesma direção."""
     mag = magnitude(v)
     if mag == 0:
         return Point3D(0.0, 0.0, 0.0)
     return Point3D(v.x / mag, v.y / mag, v.z / mag)
 
+
+def distancia_2d(p1: Point2D, p2: Point2D) -> float:
+    """Calcula a distância entre dois pontos 2D."""
+    return math.sqrt((p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2)
+
+
+# def distancia_3d(p1: Point3D, p2: Point3D) -> float:
+#     """Calcula a distância entre dois pontos 3D."""
+#     return math.sqrt((p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2 + (p1.z - p2.z) ** 2)
 
 # ======================= CALLBACKS ====================== #
 
@@ -384,10 +427,10 @@ def timer(value: int) -> None:
 
     delta_tempo = (agora - ultimo_tempo) / 1000.0  # ms -> s
     ultimo_tempo = agora
-    tempo_acumulado += delta_tempo * escala_tempo
 
-    while tempo_acumulado >= DT:
-        if not pausado:
+    if not pausado:
+        tempo_acumulado += delta_tempo * escala_tempo
+        while tempo_acumulado >= DT:
             sistema.atualizar(DT)
             tempo_acumulado -= DT
 
@@ -554,7 +597,7 @@ def mouse(button: int, state: int, x: int, y: int) -> None:
 
     if button == glut.GLUT_LEFT_BUTTON:
         mouse_pressionado = state == glut.GLUT_DOWN
-        mouse_anterior = (x, y)
+        mouse_anterior = PointInt(x, y)
 
 
 def mouse_move(x: int, y: int) -> None:
@@ -563,8 +606,8 @@ def mouse_move(x: int, y: int) -> None:
     if not mouse_pressionado:
         return
 
-    dx = x - mouse_anterior[0]
-    dy = y - mouse_anterior[1]
+    dx = x - mouse_anterior.x
+    dy = y - mouse_anterior.y
 
     camera_azimute -= dx * MOUSE_SENSIBILIDADE
     camera_elevacao += dy * MOUSE_SENSIBILIDADE
@@ -572,8 +615,13 @@ def mouse_move(x: int, y: int) -> None:
     # Evita que a câmera ultrapasse os polos
     camera_elevacao = max(-89.0, min(89.0, camera_elevacao))
 
-    mouse_anterior = (x, y)
     glut.glutPostRedisplay()
+    mouse_anterior = PointInt(x, y)
+
+
+def mouse_passive(x: int, y: int) -> None:
+    global mouse_anterior
+    mouse_anterior = PointInt(x, y)
 
 
 def mouse_wheel(button: int, dir: int, x: int, y: int) -> None:

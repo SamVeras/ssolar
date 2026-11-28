@@ -31,6 +31,12 @@ class Color(NamedTuple):
 
 
 @dataclass(frozen=True)
+class PointInt:
+    x: int
+    y: int
+
+
+@dataclass(frozen=True)
 class Point2D:
     x: float
     y: float
