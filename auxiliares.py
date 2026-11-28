@@ -9,6 +9,8 @@ from classes import Point2D, Point3D
 #                    FUNÇÕES AUXILIARES                    #
 # ======================================================== #
 
+# TODO funções que convertem valores reais em unidades astronômicas (e vice-versa) para auxiliar na criação de corpos e visualização de dados
+
 
 def distancia_mouse_ponto3d(ponto: Point3D, mouse_x: int, mouse_y: int) -> float:
     """Calcula a distância entre um ponto 3D e a posição do mouse na tela."""

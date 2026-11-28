@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from typing import ClassVar
 
 from classes import Color, Point3D
-from constantes import DENSIDADE_PADRAO, GRAVITACAO, SUAVIZACAO, TRAJETORIA_MAX
+from constantes import GRAVITACAO, MASSA_SOLAR, SUAVIZACAO, TRAJETORIA_MAX, UA
 
 # densidade = massa / volume
 # volume = (4/3) * pi * raio^3
@@ -14,15 +14,16 @@ from constantes import DENSIDADE_PADRAO, GRAVITACAO, SUAVIZACAO, TRAJETORIA_MAX
 # ================== FUNÇÕES AUXILIARES ================== #
 
 
-def calcular_raio_2d(massa: float, densidade: float) -> float:
-    """Calcula o raio de uma esfera em 2D com base na massa e densidade."""
-    raio = math.sqrt(massa / (math.pi * densidade))
-    return raio
+# def calcular_raio_2d(massa: float, densidade: float) -> float:
+#     """Calcula o raio de uma esfera em 2D com base na massa e densidade."""
+#     raio = math.sqrt(massa / (math.pi * densidade))
+#     return raio
 
 
 def calcular_raio(massa: float, densidade: float) -> float:
     """Calcula o raio de uma esfera com base na massa e densidade."""
-    raio = math.cbrt(3 * massa / (4 * math.pi * densidade))
+    # raio = math.cbrt(3 * massa / (4 * math.pi * densidade))
+    raio = (3 * massa * MASSA_SOLAR / (4 * math.pi * densidade)) ** (1 / 3) / UA
     return raio
 
 
@@ -51,7 +52,7 @@ class Orbital:
     vel: Point3D  # Velocidade (vx, vy, vz) do corpo
     acc: Point3D  # Aceleração (ax, ay, az) do corpo
     massa: float  # Massa do corpo
-    densidade: float = DENSIDADE_PADRAO  # Densidade do corpo (padrão: 1.0)
+    densidade: float  # Densidade do corpo
     raio: float = field(init=False)  # Raio da esfera do corpo, com base na massa e densidade
     nome: str = ""  # Nome do corpo (opcional, padrão: "Corpo #N" onde N é o número do corpo)
     cor: Color = field(default_factory=Color.rand)  # Cor do corpo (padrão: branco)

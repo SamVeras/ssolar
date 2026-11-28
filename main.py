@@ -15,6 +15,7 @@ from nbody import Orbital
 # TODO importante: consertar questão de escala para poder representar corpos com massas, densidades e distâncias realistas
 # TODO adicionar algum tipo de painel de interface? para mudar as opções todas
 # TODO adicionar um display de comandos (F1) para mostrar os comandos e atalhos do programa
+# TODO adicionar logging?
 
 # ======================================================== #
 #                          FUNÇÕES                         #
@@ -132,9 +133,10 @@ def display() -> None:
     gl.glLoadIdentity()
 
     posicionar_camera()
+    gl.glScalef(ESCALA_ESPACIAL, ESCALA_ESPACIAL, ESCALA_ESPACIAL)
 
-    desenhar_grade(cor=e.cor_fg, tamanho=DISTANCIA_CLIP, passo=100)
-    desenhar_eixos(DISTANCIA_CLIP)
+    desenhar_grade(cor=e.cor_fg, tamanho=TAMANHO_GRADE_EIXOS, passo=1)
+    desenhar_eixos(TAMANHO_GRADE_EIXOS)
 
     for corpo in e.sistema.corpos:
         desenhar_trajetoria(corpo)
@@ -326,8 +328,6 @@ def mouse_passive(x: int, y: int) -> None:
 def mouse_wheel(button: int, dir: int, x: int, y: int) -> None:
     mod = glut.glutGetModifiers()
 
-    # Scroll Padrão: Zoom
-
     if mod & glut.GLUT_ACTIVE_SHIFT:
         if dir > 0:
             e.camera_fov -= FOV_PASSO
@@ -367,34 +367,30 @@ def main() -> None:
     #     densidade=DENSIDADE_TERRA,
     # )
 
-    corpo_central = Orbital(
-        pos=Point3D(0.0, 0.0, 100.0),
-        vel=Point3D(0.0, 0.0, 0.0),
-        acc=Point3D(0.0, 0.0, 0.0),
-        massa=5.514e16,
-        densidade=5.9722e12,
-        nome="C1",
+    e.sistema.adicionar_corpo(
+        Orbital(
+            pos=Point3D(0.0, 0.0, 0.0),
+            vel=Point3D(0.0, 0.0, 0.0),
+            acc=Point3D(0.0, 0.0, 0.0),
+            massa=MASSA_SOL,
+            densidade=DENSIDADE_SOL,
+            nome="Sol",
+            cor=Color(0.922, 0.682, 0.204),
+        )
     )
-    corpo_orbita1 = Orbital(
-        pos=Point3D(-150.0, 0, -10.0),
-        vel=Point3D(0.0, -150.0, 0.0),
-        acc=Point3D(0.0, 0.0, 0.0),
-        massa=5.514e16,
-        densidade=5.9722e12,
-        nome="B1",
-    )
-    corpo_orbita2 = Orbital(
-        pos=Point3D(150.0, 0.0, -50.0),
-        vel=Point3D(0.0, 150.0, 0.0),
-        acc=Point3D(0.0, 0.0, 0.0),
-        massa=5.514e16,
-        densidade=5.9722e12,
-        nome="B2",
+    e.sistema.adicionar_corpo(
+        Orbital(
+            pos=Point3D(1.0, 0.0, 0.0),
+            vel=Point3D(0.0, 2 * math.pi, 0.0),
+            acc=Point3D(0.0, 0.0, 0.0),
+            massa=MASSA_TERRA,
+            densidade=DENSIDADE_TERRA,
+            nome="Terra",
+            cor=Color(0.031, 0.243, 0.741),
+        )
     )
 
-    e.sistema.adicionar_corpo(corpo_central)
-    e.sistema.adicionar_corpo(corpo_orbita1)
-    e.sistema.adicionar_corpo(corpo_orbita2)
+    # e.sistema.adicionar_corpo(corpo_orbita2)
     glut.glutMainLoop()
 
 

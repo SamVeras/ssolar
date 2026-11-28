@@ -69,10 +69,10 @@ def mostrar_informacoes(orbital: Orbital) -> None:
     vx, vy, vz = orbital.vel
 
     desenhar_texto(f"Posição: ({x:.2f}, {y:.2f}, {z:.2f})", 20, 20, cor=e.cor_fg)
-    desenhar_texto(f"Velocidade: {magnitude(orbital.vel):.2f} m/s ({vx:.2f}, {vy:.2f}, {vz:.2f})", 20, 40, cor=e.cor_fg)
-    desenhar_texto(f"Massa: {orbital.massa:.2e} kg", 20, 60, cor=e.cor_fg)
-    desenhar_texto(f"Densidade: {orbital.densidade:.2f} kg/m³", 20, 80, cor=e.cor_fg)
-    desenhar_texto(f"Raio: {orbital.raio:.2f} m", 20, 100, cor=e.cor_fg)
+    desenhar_texto(f"Velocidade: {magnitude(orbital.vel):.3f} UA/ano ({vx:.2f}, {vy:.2f}, {vz:.2f})", 20, 40, e.cor_fg)
+    desenhar_texto(f"Massa: {orbital.massa:.3e} MSol", 20, 60, cor=e.cor_fg)
+    desenhar_texto(f"Densidade: {orbital.densidade:.3f} kg/m³", 20, 80, cor=e.cor_fg)
+    desenhar_texto(f"Raio: {orbital.raio:.3e} UA", 20, 100, cor=e.cor_fg)
     desenhar_texto(f"Corpo: {orbital.nome}", 20, 120, cor=e.cor_fg)
 
 
@@ -286,14 +286,14 @@ def desenhar_orbital(orbital: Orbital) -> None:
 
     match e.viewmode_atual:
         case ViewMode.WIRE:
-            glut.glutWireSphere(orbital.raio, 16, 8)
+            glut.glutWireSphere(orbital.raio, 64, 32)
         case ViewMode.SOLID:
-            glut.glutSolidSphere(orbital.raio, 16, 8)
+            glut.glutSolidSphere(orbital.raio, 64, 32)
         case ViewMode.SOLID_WIRE:
             # gl.glColor3f(*cor_fg)
             gl.glColor3f(*WIN_BG_COLOR)  # preto fica melhor em light e dark
-            glut.glutWireSphere(orbital.raio, 16, 8)
+            glut.glutWireSphere(orbital.raio, 64, 32)
             gl.glColor3f(*orbital.cor)
-            glut.glutSolidSphere(orbital.raio * 0.95, 16, 8)
+            glut.glutSolidSphere(orbital.raio * 0.95, 64, 32)
 
     gl.glPopMatrix()
