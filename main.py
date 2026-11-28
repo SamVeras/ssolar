@@ -140,104 +140,105 @@ def reshape(width: int, height: int) -> None:
 
 
 def keyboard(key: bytes, x: int, y: int) -> None:
-    if key == b"\x1b" or key == b"q":
-        glut.glutLeaveMainLoop()
+    match key:
+        case b"\x1b" | b"q":  # esc
+            glut.glutLeaveMainLoop()
 
-    if key == b"p":
-        # Muda entre projeçç~ao ortográfica e perspectiva
-        if e.projecao_atual == ProjectionMode.ORTHOGRAPHIC:
-            e.projecao_atual = ProjectionMode.PERSPECTIVE
-        else:
-            e.projecao_atual = ProjectionMode.ORTHOGRAPHIC
+        case b"p":
+            # Muda entre projeçç~ao ortográfica e perspectiva
+            if e.projecao_atual == ProjectionMode.ORTHOGRAPHIC:
+                e.projecao_atual = ProjectionMode.PERSPECTIVE
+            else:
+                e.projecao_atual = ProjectionMode.ORTHOGRAPHIC
 
-        atualizar_tela()
+            atualizar_tela()
 
-    if key == b"v":
-        # Muda modo de visualização de sólidos
-        if e.viewmode_atual == ViewMode.WIRE:
-            e.viewmode_atual = ViewMode.SOLID
-        elif e.viewmode_atual == ViewMode.SOLID:
-            e.viewmode_atual = ViewMode.SOLID_WIRE
-        else:
-            e.viewmode_atual = ViewMode.WIRE
+        case b"v":
+            # Muda modo de visualização de sólidos
+            if e.viewmode_atual == ViewMode.WIRE:
+                e.viewmode_atual = ViewMode.SOLID
+            elif e.viewmode_atual == ViewMode.SOLID:
+                e.viewmode_atual = ViewMode.SOLID_WIRE
+            else:
+                e.viewmode_atual = ViewMode.WIRE
 
-        atualizar_tela()
+            atualizar_tela()
 
-    if key == b" ":
-        # Pausa ou retoma a simulação
-        e.pausado = not e.pausado
-        atualizar_tela()
+        case b" ":
+            # Pausa ou retoma a simulação
+            e.pausado = not e.pausado
+            atualizar_tela()
 
-    if key == b"1":
-        e.escala_tempo = 0.5
-        atualizar_tela()
-    if key == b"2":
-        e.escala_tempo = 1.0
-        atualizar_tela()
-    if key == b"3":
-        e.escala_tempo = 2.0
-        atualizar_tela()
-    if key == b"4":
-        e.escala_tempo = 4.0
-        atualizar_tela()
-    if key == b"5":
-        e.escala_tempo = 8.0
-        atualizar_tela()
+        case b"1":
+            e.escala_tempo = 0.5
+            atualizar_tela()
+        case b"2":
+            e.escala_tempo = 1.0
+            atualizar_tela()
+        case b"3":
+            e.escala_tempo = 2.0
+            atualizar_tela()
+        case b"4":
+            e.escala_tempo = 4.0
+            atualizar_tela()
+        case b"5":
+            e.escala_tempo = 8.0
+            atualizar_tela()
 
-    if key == b"r":
-        # Reseta posição e zoom da camera
-        e.camera_azimute = AZIMUTE_PADRAO
-        e.camera_elevacao = ELEVACAO_PADRAO
-        e.camera_distancia = ZOOM_PADRAO
-        atualizar_tela()
+        case b"r":
+            # Reseta posição e zoom da camera
+            e.camera_azimute = AZIMUTE_PADRAO
+            e.camera_elevacao = ELEVACAO_PADRAO
+            e.camera_distancia = ZOOM_PADRAO
+            atualizar_tela()
 
-    if key == b"f":
-        # Reseta FOV para o valor padrão
-        e.camera_fov = FOV_PADRAO
-        atualizar_tela()
+        case b"f":
+            # Reseta FOV para o valor padrão
+            e.camera_fov = FOV_PADRAO
+            atualizar_tela()
 
-    if key == b"g":
-        e.mostrar_grade = not e.mostrar_grade
-        atualizar_tela()
+        case b"g":
+            e.mostrar_grade = not e.mostrar_grade
+            atualizar_tela()
 
-    if key == b"e":
-        e.mostrar_eixos = not e.mostrar_eixos
-        atualizar_tela()
+        case b"e":
+            e.mostrar_eixos = not e.mostrar_eixos
+            atualizar_tela()
 
-    # if key == b"h":
-    #     mostrar_guia = not mostrar_guia
-    #     atualizar_tela()
+        case b"h":
+            e.mostrar_guia = not e.mostrar_guia
+            atualizar_tela()
 
-    if key == b"t":
-        e.mostrar_trajetoria = not e.mostrar_trajetoria
-        atualizar_tela()
+        case b"t":
+            e.mostrar_trajetoria = not e.mostrar_trajetoria
+            atualizar_tela()
 
-    if key == b"h":
-        if e.namemode_atual == NameMode.ALL:
-            e.namemode_atual = NameMode.NEAR
-        elif e.namemode_atual == NameMode.NEAR:
-            e.namemode_atual = NameMode.NONE
-        else:
-            e.namemode_atual = NameMode.ALL
+        case b"n":
+            if e.namemode_atual == NameMode.ALL:
+                e.namemode_atual = NameMode.NEAR
+            elif e.namemode_atual == NameMode.NEAR:
+                e.namemode_atual = NameMode.NONE
+            else:
+                e.namemode_atual = NameMode.ALL
 
-        atualizar_tela()
+            atualizar_tela()
 
-    if key == b"z":
-        e.mostrar_atracao = not e.mostrar_atracao
-        atualizar_tela()
+        case b"z":
+            e.mostrar_atracao = not e.mostrar_atracao
+            atualizar_tela()
 
-    if key == b"x":
-        e.mostrar_velocidade = not e.mostrar_velocidade
-        atualizar_tela()
+        case b"x":
+            e.mostrar_velocidade = not e.mostrar_velocidade
+            atualizar_tela()
 
-    if key == b"c":
-        e.mostrar_vetores = not e.mostrar_vetores
-        atualizar_tela()
+        case b"c":
+            e.mostrar_vetores = not e.mostrar_vetores
+            atualizar_tela()
 
-    if key == b"d":
-        e.cor_bg, e.cor_fg = e.cor_fg, e.cor_bg
-        gl.glClearColor(*e.cor_bg, 1.0)
-        atualizar_tela()
+        case b"d":
+            e.cor_bg, e.cor_fg = e.cor_fg, e.cor_bg
+            gl.glClearColor(*e.cor_bg, 1.0)
+            atualizar_tela()
 
 
 def mouse(button: int, state: int, x: int, y: int) -> None:

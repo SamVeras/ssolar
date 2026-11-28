@@ -91,8 +91,7 @@ def desenhar_grade(tamanho: float = 1000.0, passo: float = 50.0, cor: Color | No
 
 def desenhar_guia(orbital: Orbital) -> None:
     """Desenha a projeção do corpo no plano XY e suas guias até os eixos."""
-    # if not e.mostrar_guia:
-    if not e.mostrar_eixos:
+    if not e.mostrar_eixos or not e.mostrar_guia:
         return
 
     x, y, z = orbital.pos

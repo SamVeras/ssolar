@@ -27,7 +27,7 @@ mouse_anterior: PointInt = PointInt(0, 0)
 
 mostrar_grade: bool = True
 mostrar_eixos: bool = False
-# mostrar_guia: bool = True
+mostrar_guia: bool = True
 mostrar_trajetoria: bool = True
 mostrar_velocidade: bool = True
 mostrar_atracao: bool = True
