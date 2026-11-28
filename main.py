@@ -77,6 +77,31 @@ def calcular_fps() -> None:
         e.ultimo_fps = tempo_atual
 
 
+def selecionar_orbital(mouse_x: int, mouse_y: int) -> None:
+    """Seleciona o corpo orbital mais próximo do mouse."""
+    if not e.sistema.corpos:
+        e.corpo_selecionado = None
+        return
+
+    for corpo in e.sistema.corpos:
+        pos_tela = mundo_para_tela(corpo.pos)
+        if pos_tela is None:
+            continue
+
+        distancia = distancia_2d(Point2D(mouse_x, mouse_y), pos_tela)
+
+        borda = mundo_para_tela(corpo.pos + Point3D(0.0, 0.0, corpo.raio))
+        if not borda:
+            continue
+        raio_2d = distancia_2d(pos_tela, borda)
+
+        if distancia <= raio_2d + DISTANCIA_CLICK:
+            e.corpo_selecionado = corpo
+            return
+
+    e.corpo_selecionado = None
+
+
 # ======================================================== #
 #                     CALLBACKS OPENGL                     #
 # ======================================================== #
@@ -167,8 +192,6 @@ def keyboard(key: bytes, x: int, y: int) -> None:
             else:
                 e.projecao_atual = ProjectionMode.ORTHOGRAPHIC
 
-            atualizar_tela()
-
         case b"v":
             # Muda modo de visualização de sólidos
             if e.viewmode_atual == ViewMode.WIRE:
@@ -178,56 +201,60 @@ def keyboard(key: bytes, x: int, y: int) -> None:
             else:
                 e.viewmode_atual = ViewMode.WIRE
 
-            atualizar_tela()
-
         case b" ":
-            # Pausa ou retoma a simulação
             e.pausado = not e.pausado
-            atualizar_tela()
 
         case b"1":
             e.escala_tempo = 0.5
-            atualizar_tela()
+
         case b"2":
             e.escala_tempo = 1.0
-            atualizar_tela()
+
         case b"3":
             e.escala_tempo = 2.0
-            atualizar_tela()
+
         case b"4":
             e.escala_tempo = 4.0
-            atualizar_tela()
+
         case b"5":
             e.escala_tempo = 8.0
-            atualizar_tela()
+
+        case b"6":
+            e.escala_tempo = 16.0
+
+        case b"7":
+            e.escala_tempo = 32.0
+
+        case b"8":
+            e.escala_tempo = 64.0
+
+        case b"9":
+            e.escala_tempo = 128.0
+
+        case b"0":
+            e.escala_tempo = 256.0
 
         case b"r":
             # Reseta posição e zoom da camera
             e.camera_azimute = AZIMUTE_PADRAO
             e.camera_elevacao = ELEVACAO_PADRAO
             e.camera_distancia = ZOOM_PADRAO
-            atualizar_tela()
 
         case b"f":
             # Reseta FOV para o valor padrão
             e.camera_fov = FOV_PADRAO
-            atualizar_tela()
 
         case b"g":
             e.mostrar_grade = not e.mostrar_grade
-            atualizar_tela()
 
         case b"e":
             e.mostrar_eixos = not e.mostrar_eixos
-            atualizar_tela()
 
         case b"h":
             e.mostrar_guia = not e.mostrar_guia
-            atualizar_tela()
 
         case b"t":
             e.mostrar_trajetoria = not e.mostrar_trajetoria
-            atualizar_tela()
 
         case b"n":
             if e.namemode_atual == NameMode.ALL:
@@ -237,30 +264,39 @@ def keyboard(key: bytes, x: int, y: int) -> None:
             else:
                 e.namemode_atual = NameMode.ALL
 
-            atualizar_tela()
-
         case b"z":
             e.mostrar_atracao = not e.mostrar_atracao
-            atualizar_tela()
 
         case b"x":
             e.mostrar_velocidade = not e.mostrar_velocidade
-            atualizar_tela()
 
         case b"c":
             e.mostrar_vetores = not e.mostrar_vetores
-            atualizar_tela()
 
         case b"d":
             e.cor_bg, e.cor_fg = e.cor_fg, e.cor_bg
             gl.glClearColor(*e.cor_bg, 1.0)
-            atualizar_tela()
+
+        case b"i":
+            e.mostrar_interface = not e.mostrar_interface
+
+        case _:
+            print(f"Tecla não mapeada: {key}")
+
+    atualizar_tela()
 
 
 def mouse(button: int, state: int, x: int, y: int) -> None:
     if button == glut.GLUT_LEFT_BUTTON:
-        e.mouse_pressionado = state == glut.GLUT_DOWN
-        e.mouse_anterior = PointInt(x, y)
+        if state == glut.GLUT_DOWN:
+            e.mouse_pressionado = True
+            e.mouse_anterior = PointInt(x, y)
+            e.mouse_arrastado = False
+        elif state == glut.GLUT_UP:
+            e.mouse_pressionado = False
+            if not e.mouse_arrastado:
+                selecionar_orbital(x, y)
+            e.mouse_arrastado = False
 
 
 def mouse_move(x: int, y: int) -> None:
@@ -270,11 +306,14 @@ def mouse_move(x: int, y: int) -> None:
     dx = x - e.mouse_anterior.x
     dy = y - e.mouse_anterior.y
 
-    e.camera_azimute -= dx * MOUSE_SENSIBILIDADE
-    e.camera_elevacao += dy * MOUSE_SENSIBILIDADE
+    if dx * dx + dy * dy > 0:  # Se o mouse se moveu mais de 5 pixels, considera arrasto
+        e.mouse_arrastado = True
 
-    # Evita que a câmera ultrapasse os polos
-    e.camera_elevacao = max(-89.0, min(89.0, e.camera_elevacao))
+    if e.mouse_arrastado:
+        e.camera_azimute -= dx * MOUSE_SENSIBILIDADE
+        e.camera_elevacao += dy * MOUSE_SENSIBILIDADE
+        # Evita que a câmera ultrapasse os polos
+        e.camera_elevacao = max(-89.9999999, min(89.9999999, e.camera_elevacao))
 
     atualizar_tela()
     e.mouse_anterior = PointInt(x, y)

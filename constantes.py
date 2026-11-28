@@ -5,6 +5,7 @@ from classes import Color
 FONTE = glut.GLUT_BITMAP_HELVETICA_12  # pyright: ignore
 ESPESSURA_LINHAS: float = 1.5  # Espessura das linhas desenhadas na tela
 DISTANCIA_MOUSE_NOMES: int = 20  # Distância do mouse para mostrar o nome do corpo (em pixels)
+DISTANCIA_CLICK: int = 10  # Distância do mouse para selecionar um corpo (em pixels)
 TRAJETORIA_MAX: int = 500  # Número máximo de pontos na trajetória de um corpo orbital
 TRAJETORIA_ALPHA: float = 0.4  # Maior transparência da trajetória
 

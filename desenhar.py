@@ -3,7 +3,7 @@ import OpenGL.GLU as glu
 import OpenGL.GLUT as glut
 
 import estado as e
-from auxiliares import distancia_2d, mundo_para_tela, normalizar
+from auxiliares import distancia_2d, magnitude, mundo_para_tela, normalizar
 from classes import Color, NameMode, Point2D, Point3D, ViewMode
 from constantes import *
 from nbody import Orbital
@@ -35,6 +35,10 @@ def desenhar_interface() -> None:
 
     desenhar_texto("Simulação N-Body", 20, altura - 30, cor=e.cor_fg)
     desenhar_texto(f"FPS: {e.fps:.2f}", 20, altura - 50, cor=e.cor_fg)
+    desenhar_texto(f"Número de corpos: {len(e.sistema.corpos)}", 20, altura - 70, cor=e.cor_fg)
+    desenhar_texto(f"Escala de tempo: {e.escala_tempo:.2f}x", 20, altura - 90, cor=e.cor_fg)
+    if e.corpo_selecionado:
+        mostrar_informacoes(e.corpo_selecionado)
     for corpo, pos in posicoes:
         if pos is not None:
             desenhar_nome(corpo, pos)
@@ -56,6 +60,20 @@ def desenhar_texto(texto: str, x: float, y: float, cor: Color | None = None) -> 
 
     gl.glRasterPos2f(x, y)
     glut.glutBitmapString(FONTE, texto.encode("latin-1", errors="replace"))
+
+
+def mostrar_informacoes(orbital: Orbital) -> None:
+    """Mostra informações sobre o corpo orbital na tela."""
+
+    x, y, z = orbital.pos
+    vx, vy, vz = orbital.vel
+
+    desenhar_texto(f"Posição: ({x:.2f}, {y:.2f}, {z:.2f})", 20, 20, cor=e.cor_fg)
+    desenhar_texto(f"Velocidade: {magnitude(orbital.vel):.2f} m/s ({vx:.2f}, {vy:.2f}, {vz:.2f})", 20, 40, cor=e.cor_fg)
+    desenhar_texto(f"Massa: {orbital.massa:.2e} kg", 20, 60, cor=e.cor_fg)
+    desenhar_texto(f"Densidade: {orbital.densidade:.2f} kg/m³", 20, 80, cor=e.cor_fg)
+    desenhar_texto(f"Raio: {orbital.raio:.2f} m", 20, 100, cor=e.cor_fg)
+    desenhar_texto(f"Corpo: {orbital.nome}", 20, 120, cor=e.cor_fg)
 
 
 def desenhar_eixos(comprimento: float = 1000.0) -> None:
