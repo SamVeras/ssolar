@@ -9,7 +9,6 @@ import OpenGL.GLUT as glut
 from classes import Color, NameMode, Point2D, Point3D, PointInt, ProjectionMode, ViewMode
 from nbody import TRAJETORIA_ALPHA, Orbital, SistemaOrbital
 
-# TODO besteira: toggle de modo dark/light?
 # TODO importante: consertar questão de escala para poder representar corpos com massas, densidades e distâncias realistas
 # TODO adicionar algum tipo de painel de interface? para mudar as opções todas
 # TODO adicionar um display de comandos (F1) para mostrar os comandos e atalhos do programa
@@ -92,6 +91,10 @@ mostrar_trajetoria: bool = True
 mostrar_velocidade: bool = True
 mostrar_atracao: bool = True
 mostrar_vetores: bool = True
+
+# dark_mode: bool = True
+cor_fg: Color = WIN_FG_COLOR
+cor_bg: Color = WIN_BG_COLOR
 
 # ================== FUNÇÕES AUXILIARES ================== #
 
@@ -291,7 +294,7 @@ def desenhar_nome(orbital: Orbital) -> None:
     largura = sum(glut.glutBitmapWidth(fonte, c) for c in texto)
     offset = orbital.raio * 2.0  # Ajuste para posicionar o texto acima
 
-    gl.glColor3f(*WIN_FG_COLOR)
+    gl.glColor3f(*cor_fg)
     gl.glRasterPos3f(orbital.pos.x, orbital.pos.y, orbital.pos.z + offset)
     gl.glBitmap(0, 0, 0, 0, -largura / 2, 0, None)  # centralizar
     glut.glutBitmapString(glut.GLUT_BITMAP_HELVETICA_12, orbital.nome.encode("utf-8"))  # pyright: ignore
@@ -333,8 +336,10 @@ def desenhar_orbital(orbital: Orbital) -> None:
         case ViewMode.SOLID:
             glut.glutSolidSphere(orbital.raio, 16, 8)
         case ViewMode.SOLID_WIRE:
+            # gl.glColor3f(*cor_fg)
+            gl.glColor3f(*WIN_BG_COLOR)  # preto fica melhor em light e dark
             glut.glutWireSphere(orbital.raio, 16, 8)
-            gl.glColor3f(*WIN_BG_COLOR)
+            gl.glColor3f(*orbital.cor)
             glut.glutSolidSphere(orbital.raio * 0.95, 16, 8)
 
     gl.glPopMatrix()
@@ -441,7 +446,7 @@ def display() -> None:
 
     posicionar_camera()
 
-    desenhar_grade(tamanho=DISTANCIA_CLIP, passo=100)
+    desenhar_grade(cor=cor_fg, tamanho=DISTANCIA_CLIP, passo=100)
     desenhar_eixos(DISTANCIA_CLIP)
 
     for corpo in sistema.corpos:
@@ -592,6 +597,12 @@ def keyboard(key: bytes, x: int, y: int) -> None:
     if key == b"c":
         global mostrar_vetores
         mostrar_vetores = not mostrar_vetores
+        atualizar_tela()
+
+    if key == b"d":
+        global cor_bg, cor_fg
+        cor_bg, cor_fg = cor_fg, cor_bg
+        gl.glClearColor(*cor_bg, 1.0)
         atualizar_tela()
 
 
