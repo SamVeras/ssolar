@@ -70,6 +70,8 @@ sistema = SistemaOrbital()  # Instância do sistema n-body
 
 pausado: bool = False
 escala_tempo: float = 1.0
+tempo_acumulado: float = 0.0
+ultimo_tempo: float = -1.0
 
 projecao_atual = ProjectionMode.PERSPECTIVE
 viewmode_atual = ViewMode.SOLID
@@ -373,8 +375,22 @@ def normalizar(v: Point3D) -> Point3D:
 
 
 def timer(value: int) -> None:
-    if not pausado:
-        sistema.atualizar(DT * escala_tempo)
+    global tempo_acumulado, ultimo_tempo
+
+    agora = glut.glutGet(glut.GLUT_ELAPSED_TIME)
+
+    if ultimo_tempo < 0:
+        ultimo_tempo = agora
+
+    delta_tempo = (agora - ultimo_tempo) / 1000.0  # ms -> s
+    ultimo_tempo = agora
+    tempo_acumulado += delta_tempo * escala_tempo
+
+    while tempo_acumulado >= DT:
+        if not pausado:
+            sistema.atualizar(DT)
+            tempo_acumulado -= DT
+
     glut.glutPostRedisplay()
     glut.glutTimerFunc(TIMER, timer, 0)
 
