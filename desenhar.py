@@ -8,6 +8,8 @@ from classes import Color, NameMode, Point2D, Point3D, ViewMode
 from constantes import *
 from nbody import Orbital
 
+FONTE = glut.GLUT_BITMAP_HELVETICA_12  # pyright: ignore
+
 
 def desenhar_interface() -> None:
     """Desenha a interface na tela."""
