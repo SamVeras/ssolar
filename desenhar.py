@@ -1,11 +1,55 @@
 import OpenGL.GL as gl
+import OpenGL.GLU as glu
 import OpenGL.GLUT as glut
 
 import estado as e
-from auxiliares import distancia_mouse_ponto3d, normalizar
-from classes import Color, NameMode, Point3D, ViewMode
+from auxiliares import distancia_2d, mundo_para_tela, normalizar
+from classes import Color, NameMode, Point2D, Point3D, ViewMode
 from constantes import *
 from nbody import Orbital
+
+
+def desenhar_interface() -> None:
+    """Desenha a interface na tela."""
+    if not e.mostrar_interface:
+        return
+
+    # calcular as posições 2d antes de mexer nas matrizes
+    posicoes = [(corpo, mundo_para_tela(corpo.pos)) for corpo in e.sistema.corpos]
+
+    largura = glut.glutGet(glut.GLUT_WINDOW_WIDTH)
+    altura = glut.glutGet(glut.GLUT_WINDOW_HEIGHT)
+
+    gl.glMatrixMode(gl.GL_PROJECTION)
+    gl.glPushMatrix()
+    gl.glLoadIdentity()
+    glu.gluOrtho2D(0, largura, 0, altura)
+
+    gl.glMatrixMode(gl.GL_MODELVIEW)
+    gl.glPushMatrix()
+    gl.glLoadIdentity()
+
+    gl.glDisable(gl.GL_DEPTH_TEST)  # não queremos que a interface seja afetada pela profundidade
+
+    # ==================================================== #
+
+    gl.glColor3f(1, 1, 1)
+    gl.glRasterPos2f(20, altura - 30)
+    glut.glutBitmapString(glut.GLUT_BITMAP_HELVETICA_12, b"Simulacao N-Body")  # pyright: ignore
+
+    for corpo, pos in posicoes:
+        if pos is not None:
+            desenhar_nome(corpo, pos)
+
+    # ==================================================== #
+
+    gl.glEnable(gl.GL_DEPTH_TEST)
+
+    # Restaurar matrizes 3D
+    gl.glPopMatrix()
+    gl.glMatrixMode(gl.GL_PROJECTION)
+    gl.glPopMatrix()
+    gl.glMatrixMode(gl.GL_MODELVIEW)
 
 
 def desenhar_eixos(comprimento: float = 1000.0) -> None:
@@ -162,23 +206,27 @@ def desenhar_vetor(pos: Point3D, vetor: Point3D, cor: Color | None = None, compr
     gl.glEnd()
 
 
-def desenhar_nome(orbital: Orbital) -> None:
+def desenhar_nome(orbital: Orbital, pos: Point2D | None) -> None:
     """Desenha o nome do corpo orbital na tela."""
     if e.namemode_atual == NameMode.NONE:
         return
 
-    dist = distancia_mouse_ponto3d(orbital.pos, e.mouse_anterior.x, e.mouse_anterior.y)
-    if e.namemode_atual == NameMode.NEAR and dist > DISTANCIA_MOUSE_NOMES:
+    if pos is None:
+        return  # ponto fora da tela
+
+    dist = distancia_2d(pos, Point2D(e.mouse_anterior.x, e.mouse_anterior.y))
+    if e.namemode_atual == NameMode.NEAR and dist >= DISTANCIA_MOUSE_NOMES:
         return
 
     fonte = glut.GLUT_BITMAP_HELVETICA_12  # pyright: ignore
     texto = orbital.nome.encode("utf-8")
     largura = sum(glut.glutBitmapWidth(fonte, c) for c in texto)
-    offset = orbital.raio * 2.0  # Ajuste para posicionar o texto acima
+    offset = 20  # Ajuste para posicionar o texto acima
+    altura = glut.glutGet(glut.GLUT_WINDOW_HEIGHT)
 
     gl.glColor3f(*e.cor_fg)
-    gl.glRasterPos3f(orbital.pos.x, orbital.pos.y, orbital.pos.z + offset)
-    gl.glBitmap(0, 0, 0, 0, -largura / 2, 0, None)  # centralizar
+    gl.glRasterPos2f(pos.x, altura - pos.y)  # centralizar
+    gl.glBitmap(0, 0, 0, 0, -largura / 2, offset, None)  # centralizar
     glut.glutBitmapString(glut.GLUT_BITMAP_HELVETICA_12, orbital.nome.encode("utf-8"))  # pyright: ignore
 
 

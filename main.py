@@ -101,9 +101,10 @@ def display() -> None:
     for corpo in e.sistema.corpos:
         desenhar_trajetoria(corpo)
         desenhar_orbital(corpo)
-        desenhar_nome(corpo)
         desenhar_guia(corpo)
         desenhar_vetores(corpo)
+
+    desenhar_interface()
 
     glut.glutSwapBuffers()
 

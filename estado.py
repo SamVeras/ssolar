@@ -25,6 +25,7 @@ camera_fov: float = FOV_PADRAO
 mouse_pressionado: bool = False
 mouse_anterior: PointInt = PointInt(0, 0)
 
+mostrar_interface: bool = True
 mostrar_grade: bool = True
 mostrar_eixos: bool = False
 mostrar_guia: bool = True
