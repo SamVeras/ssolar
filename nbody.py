@@ -15,9 +15,8 @@ from classes import Color, Point3D
 DENSIDADE_PADRAO: float = 1.0  # Densidade padrão para corpos orbitais
 GRAVITACAO: float = 6.67430e-11  # Constante gravitacional universal [6.67430e-11]
 SUAVIZACAO: float = 100.0  # Fator de suavização para evitar singularidades na força gravitacional
-TRAJETORIA_MAX: int = 2000  # Número máximo de pontos na trajetória de um corpo orbital
-TRAJETORIA_ALPHA: float = 0.5  # Maior transparência da trajetória
-
+TRAJETORIA_MAX: int = 500  # Número máximo de pontos na trajetória de um corpo orbital
+TRAJETORIA_ALPHA: float = 0.4  # Maior transparência da trajetória
 # ================== FUNÇÕES AUXILIARES ================== #
 
 

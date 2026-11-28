@@ -69,6 +69,7 @@ DISTANCIA_TERRA_LUA: float = 384_400_000.0
 sistema = SistemaOrbital()  # Instância do sistema n-body
 
 pausado: bool = False
+escala_tempo: float = 1.0
 
 projecao_atual = ProjectionMode.PERSPECTIVE
 viewmode_atual = ViewMode.SOLID
@@ -249,8 +250,7 @@ def desenhar_trajetoria(orbital: Orbital) -> None:
     gl.glBegin(gl.GL_LINE_STRIP)
 
     for i, ponto in enumerate(orbital.trajetoria):
-        progresso = i / len(orbital.trajetoria)
-        alpha = min(TRAJETORIA_ALPHA, progresso / 0.1)  # 0.1 = 10% do comprimento da trajetória é gradiente
+        alpha = min(TRAJETORIA_ALPHA, i / len(orbital.trajetoria))  # 0.1 = 10% do comprimento da trajetória é gradiente
         gl.glColor4f(*orbital.cor, alpha)  # Gradiente
         gl.glVertex3f(*ponto)
 
@@ -374,7 +374,7 @@ def normalizar(v: Point3D) -> Point3D:
 
 def timer(value: int) -> None:
     if not pausado:
-        sistema.atualizar(DT)
+        sistema.atualizar(DT * escala_tempo)
     glut.glutPostRedisplay()
     glut.glutTimerFunc(TIMER, timer, 0)
 
@@ -459,6 +459,23 @@ def keyboard(key: bytes, x: int, y: int) -> None:
         # Pausa ou retoma a simulação
         global pausado
         pausado = not pausado
+        atualizar_tela()
+
+    global escala_tempo
+    if key == b"1":
+        escala_tempo = 0.5
+        atualizar_tela()
+    if key == b"2":
+        escala_tempo = 1.0
+        atualizar_tela()
+    if key == b"3":
+        escala_tempo = 2.0
+        atualizar_tela()
+    if key == b"4":
+        escala_tempo = 4.0
+        atualizar_tela()
+    if key == b"5":
+        escala_tempo = 8.0
         atualizar_tela()
 
     if key == b"r":
