@@ -60,12 +60,13 @@ class Orbital:
         """Aplica uma força ao corpo, alterando sua aceleração."""
         self.acc += forca / self.massa
 
-    def atualizar(self, dt: float) -> None:
-        """Atualiza a posição e velocidade do corpo com base na aceleração e no tempo delta."""
+    def acelerar(self, dt: float) -> None:
+        """Aplica a aceleração atual a velocidade durante intervalo dt."""
         self.vel += self.acc * dt
+
+    def mover(self, dt: float) -> None:
+        """Move o corpo com base na velocidade atual durante intervalo dt."""
         self.pos += self.vel * dt
-        self.ultima_forca = self.acc
-        self.acc = Point3D(0.0, 0.0, 0.0)  # Reseta a aceleração após a atualização
         self.adicionar_trajetoria(self.pos)
 
     def __post_init__(self):
@@ -86,9 +87,13 @@ class SistemaOrbital:
     def adicionar_corpo(self, corpo: Orbital) -> None:
         """Adiciona um corpo orbital ao sistema."""
         self.corpos.append(corpo)
+        self.calcular_forcas()
 
     def calcular_forcas(self) -> None:
         """Calcula e aplica as forças gravitacionais entre todos os corpos do sistema."""
+        for corpo in self.corpos:
+            corpo.acc = Point3D(0.0, 0.0, 0.0)  # aceleraçõa agora persiste entre passos, zerar antes de somar
+
         for i in range(len(self.corpos)):
             for j in range(i + 1, len(self.corpos)):
                 corpo1 = self.corpos[i]
@@ -101,6 +106,12 @@ class SistemaOrbital:
 
     def atualizar(self, dt: float) -> None:
         """Atualiza todos os corpos do sistema com base nas forças calculadas e no tempo delta."""
-        self.calcular_forcas()
         for corpo in self.corpos:
-            corpo.atualizar(dt)
+            corpo.acelerar(dt / 2)  # meio chute, acc do fim do passo anterior
+            corpo.mover(dt)
+
+        self.calcular_forcas()
+
+        for corpo in self.corpos:
+            corpo.acelerar(dt / 2)  # meio chute, nova aceleração
+            corpo.ultima_forca = corpo.acc
