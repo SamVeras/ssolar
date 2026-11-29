@@ -73,7 +73,7 @@ def calcular_fps() -> None:
     tempo_atual = time.perf_counter()
     delta_tempo = tempo_atual - e.ultimo_fps
 
-    if delta_tempo >= 1.0 / fisica.PASSOS_POR_ANO:
+    if delta_tempo >= 1.0 / c.FPS_UPDATE_RATE:
         e.fps = e.frame_count / delta_tempo
         e.frame_count = 0
         e.ultimo_fps = tempo_atual
@@ -120,7 +120,12 @@ def timer(value: int) -> None:
 
     if not e.pausado:
         e.tempo_acumulado += delta_tempo * e.escala_tempo
+
+        limite = time.perf_counter() + c.ORCAMENTO_SIMULACAO  # até quando podemos gastar em simular nessa chamada
         while e.tempo_acumulado >= fisica.DT:
+            if time.perf_counter() >= limite:
+                e.tempo_acumulado = 0.0  # descarta o tempo restante
+                break
             e.sistema.atualizar(fisica.DT)
             e.tempo_acumulado -= fisica.DT
 
@@ -134,7 +139,7 @@ def display() -> None:
     gl.glLoadIdentity()
 
     posicionar_camera()
-    gl.glScalef(fisica.ESCALA_ESPACIAL, fisica.ESCALA_ESPACIAL, fisica.ESCALA_ESPACIAL)
+    gl.glScalef(c.ESCALA_ESPACIAL, c.ESCALA_ESPACIAL, c.ESCALA_ESPACIAL)
 
     d.desenhar_grade(cor=e.cor_fg, tamanho=c.TAMANHO_GRADE_EIXOS, passo=1)
     d.desenhar_eixos(c.TAMANHO_GRADE_EIXOS)

@@ -1,12 +1,16 @@
 from classes import Color
 
+# Visualização
 ESPESSURA_LINHAS: float = 1.5  # Espessura das linhas desenhadas na tela
 DISTANCIA_MOUSE_NOMES: int = 20  # Distância do mouse para mostrar o nome do corpo (em pixels)
 DISTANCIA_CLICK: int = 10  # Distância do mouse para selecionar um corpo (em pixels)
 TRAJETORIA_ALPHA: float = 0.4  # Maior transparência da trajetória
 TAMANHO_GRADE_EIXOS: float = 100.0
+ESCALA_ESPACIAL: float = 100.0  # Fator para ajustar distancias e tamanhos para visualização
+FPS_UPDATE_RATE: int = 6  # Quantas vezes por segundo o FPS é atualizado na tela
 
 TIMER: int = 8  # ms entre quadros (independente de DT)
+ORCAMENTO_SIMULACAO: float = 0.010  # máx. de segundos reais gastos em passos de física por chamada do timer
 
 # Janela
 WIN_TITLE: bytes = b"Interpolacao de Polinomios"
