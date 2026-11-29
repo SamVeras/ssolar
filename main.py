@@ -10,8 +10,9 @@ import desenhar as d
 import estado as e
 import fisica
 from auxiliares import clamp, distancia_2d, mundo_para_tela
-from classes import Color, NameMode, Point2D, Point3D, PointInt, ProjectionMode, ViewMode
+from classes import NameMode, Point2D, Point3D, PointInt, ProjectionMode, ViewMode
 from nbody import Orbital
+from sistema_solar import criar_corpos
 
 # TODO importante: consertar questão de escala para poder representar corpos com massas, densidades e distâncias realistas
 # TODO adicionar algum tipo de painel de interface? para mudar as opções todas
@@ -365,41 +366,8 @@ def main() -> None:
         raise RuntimeError("Erro ao criar a janela do OpenGL.")
 
     registrar_callbacks()
-
-    # Adicionar Terra, Sol e Lua ao sistema
-
-    # terra = Orbital(
-    #     pos=Point3D(400.0, 300.0, 0.0),
-    #     vel=Point3D(0.0, 0.0, 0.0),
-    #     acc=Point3D(0.0, 0.0, 0.0),
-    #     massa=MASSA_TERRA,
-    #     densidade=DENSIDADE_TERRA,
-    # )
-
-    e.sistema.adicionar_corpo(
-        Orbital(
-            pos=Point3D(0.0, 0.0, 0.0),
-            vel=Point3D(0.0, 0.0, 0.0),
-            acc=Point3D(0.0, 0.0, 0.0),
-            massa=fisica.MASSA_SOL,
-            densidade=fisica.DENSIDADE_SOL,
-            nome="Sol",
-            cor=Color(0.922, 0.682, 0.204),
-        )
-    )
-    e.sistema.adicionar_corpo(
-        Orbital(
-            pos=Point3D(1.0, 0.0, 0.0),
-            vel=Point3D(0.0, 2 * math.pi, 0.0),
-            acc=Point3D(0.0, 0.0, 0.0),
-            massa=fisica.MASSA_TERRA,
-            densidade=fisica.DENSIDADE_TERRA,
-            nome="Terra",
-            cor=Color(0.031, 0.243, 0.741),
-        )
-    )
-
-    # e.sistema.adicionar_corpo(corpo_orbita2)
+    for corpo in criar_corpos():
+        e.sistema.adicionar_corpo(corpo)
     glut.glutMainLoop()
 
 

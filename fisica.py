@@ -12,14 +12,3 @@ PASSOS_POR_ANO: int = 365  # Número de passos de integração por ano
 DT: float = 1.0 / PASSOS_POR_ANO  # Passo de integração (em anos)
 
 KMS_POR_UA_ANO: float = UA / (365.25 * 24 * 3600 * 1000)  # ~ 4.74047
-
-MASSA_TERRA: float = 3.0035e-6
-MASSA_LUA: float = 3.694e-8
-MASSA_SOL: float = 1.0
-
-DENSIDADE_TERRA: float = 5514.0
-DENSIDADE_LUA: float = 3344.0
-DENSIDADE_SOL: float = 1408.0
-
-DISTANCIA_SOL_TERRA: float = 1.0
-DISTANCIA_TERRA_LUA: float = 0.00256955529
