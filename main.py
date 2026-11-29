@@ -178,7 +178,7 @@ def reshape(width: int, height: int) -> None:
             )
 
         case ProjectionMode.PERSPECTIVE:
-            glu.gluPerspective(e.camera_fov, width / height, 1.0, c.DISTANCIA_CLIP)
+            glu.gluPerspective(e.camera_fov, width / height, e.camera_distancia * c.CLIP_PERTO_FRACAO, c.DISTANCIA_CLIP)
 
         case _:
             raise ValueError(f"Projeção desconhecida.: {e.projecao_atual}")

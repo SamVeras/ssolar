@@ -31,9 +31,10 @@ ATRACAO_COR: Color = Color(1.0, 1.0, 0.0)  # Cor do vetor de atração
 # Camera
 MOUSE_SENSIBILIDADE: float = 0.3
 DISTANCIA_CLIP: float = 10000.0
+CLIP_PERTO_FRACAO: float = 0.01  # palnno de corte próximo, como fração da distância da câmera ao alvo
 AZIMUTE_PADRAO: float = 45.0
 ELEVACAO_PADRAO: float = 35.264
-ZOOM_PADRAO: float = 100.0
+ZOOM_PADRAO: float = 300.0
 ZOOM_FATOR: float = 0.9  # scroll multiplica (zoom in) ou divide (zoom out)
 ZOOM_MAX: float = 5000.0
 ZOOM_MIN: float = 1.0
