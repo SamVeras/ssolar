@@ -246,16 +246,15 @@ def desenhar_nome(orbital: Orbital, pos: Point2D | None) -> None:
     if e.namemode_atual == NameMode.NEAR and dist >= c.DISTANCIA_MOUSE_NOMES:
         return
 
-    fonte = FONTE
-    texto = orbital.nome.encode("utf-8")
-    largura = sum(glut.glutBitmapWidth(fonte, c) for c in texto)
+    texto = orbital.nome.encode("latin-1", errors="replace")
+    largura = sum(glut.glutBitmapWidth(FONTE, ch) for ch in texto)
     offset = 20  # Ajuste para posicionar o texto acima
     altura = glut.glutGet(glut.GLUT_WINDOW_HEIGHT)
 
     gl.glColor3f(*e.cor_fg)
-    gl.glRasterPos2f(pos.x, altura - pos.y)  # centralizar
+    gl.glRasterPos2f(pos.x, altura - pos.y)
     gl.glBitmap(0, 0, 0, 0, -largura / 2, offset, None)  # centralizar
-    glut.glutBitmapString(FONTE, orbital.nome.encode("utf-8"))
+    glut.glutBitmapString(FONTE, texto)
 
 
 def desenhar_velocidade(orbital: Orbital) -> None:
