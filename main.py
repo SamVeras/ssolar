@@ -346,9 +346,9 @@ def mouse_wheel(button: int, dir: int, x: int, y: int) -> None:
 
     else:
         if dir > 0:
-            e.camera_distancia -= c.ZOOM_PASSO
+            e.camera_distancia *= c.ZOOM_FATOR
         else:
-            e.camera_distancia += c.ZOOM_PASSO
+            e.camera_distancia /= c.ZOOM_FATOR
         e.camera_distancia = clamp(e.camera_distancia, c.ZOOM_MIN, c.ZOOM_MAX)
 
     atualizar_tela()
