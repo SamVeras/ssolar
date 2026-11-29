@@ -4,6 +4,7 @@ from classes import Color
 ESPESSURA_LINHAS: float = 1.5  # Espessura das linhas desenhadas na tela
 DISTANCIA_MOUSE_NOMES: int = 20  # Distância do mouse para mostrar o nome do corpo (em pixels)
 DISTANCIA_CLICK: int = 10  # Distância do mouse para selecionar um corpo (em pixels)
+LIMIAR_ARRASTO: int = 5  # Movimento mínimo (em pixels) com o botão pressionado para contar como arrasto
 TRAJETORIA_ALPHA: float = 0.4  # Maior transparência da trajetória
 TAMANHO_GRADE_EIXOS: float = 100.0
 ESCALA_ESPACIAL: float = 100.0  # Fator para ajustar distancias e tamanhos para visualização

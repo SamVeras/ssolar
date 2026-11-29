@@ -29,8 +29,9 @@ camera_distancia: float = ZOOM_PADRAO
 camera_fov: float = FOV_PADRAO
 
 mouse_pressionado: bool = False
+mouse_anterior: PointInt = PointInt(0, 0)  # Posição do evento anterior (delta da câmera e modo NEAR dos nomes)
+mouse_inicio: PointInt = PointInt(0, 0)  # Onde o botão foi pressionado (decide clique x arrasto)
 mouse_arrastado: bool = False
-mouse_anterior: PointInt = PointInt(0, 0)
 
 mostrar_interface: bool = True
 mostrar_grade: bool = True

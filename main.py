@@ -299,6 +299,7 @@ def mouse(button: int, state: int, x: int, y: int) -> None:
         if state == glut.GLUT_DOWN:
             e.mouse_pressionado = True
             e.mouse_anterior = PointInt(x, y)
+            e.mouse_inicio = PointInt(x, y)
             e.mouse_arrastado = False
         elif state == glut.GLUT_UP:
             e.mouse_pressionado = False
@@ -311,19 +312,22 @@ def mouse_move(x: int, y: int) -> None:
     if not e.mouse_pressionado:
         return
 
-    dx = x - e.mouse_anterior.x
-    dy = y - e.mouse_anterior.y
-
-    if dx * dx + dy * dy > 0:  # Se o mouse se moveu mais de 5 pixels, considera arrasto
-        e.mouse_arrastado = True
+    if not e.mouse_arrastado:
+        # só vira arrasto depois de se afastar LIMIAR_ARRASTO pixels de onde o botão foi pressionado
+        dx_inicio = x - e.mouse_inicio.x
+        dy_inicio = y - e.mouse_inicio.y
+        if dx_inicio * dx_inicio + dy_inicio * dy_inicio > c.LIMIAR_ARRASTO * c.LIMIAR_ARRASTO:
+            e.mouse_arrastado = True
 
     if e.mouse_arrastado:
+        dx = x - e.mouse_anterior.x
+        dy = y - e.mouse_anterior.y
         e.camera_azimute -= dx * c.MOUSE_SENSIBILIDADE
         e.camera_elevacao += dy * c.MOUSE_SENSIBILIDADE
         # Evita que a câmera ultrapasse os polos
         e.camera_elevacao = max(-89.9999999, min(89.9999999, e.camera_elevacao))
+        atualizar_tela()
 
-    atualizar_tela()
     e.mouse_anterior = PointInt(x, y)
 
 
