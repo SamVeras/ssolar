@@ -81,9 +81,8 @@ def calcular_fps() -> None:
 
 def selecionar_orbital(mouse_x: int, mouse_y: int) -> None:
     """Seleciona o corpo orbital mais próximo do mouse."""
-    if not e.sistema.corpos:
-        e.corpo_selecionado = None
-        return
+    selecionado: Orbital | None = None
+    menor_distancia: float = float("inf")
 
     for corpo in e.sistema.corpos:
         pos_tela = mundo_para_tela(corpo.pos)
@@ -97,11 +96,11 @@ def selecionar_orbital(mouse_x: int, mouse_y: int) -> None:
             continue
         raio_2d = distancia_2d(pos_tela, borda)
 
-        if distancia <= raio_2d + c.DISTANCIA_CLICK:
-            e.corpo_selecionado = corpo
-            return
+        if distancia <= raio_2d + c.DISTANCIA_CLICK and distancia < menor_distancia:
+            selecionado = corpo
+            menor_distancia = distancia
 
-    e.corpo_selecionado = None
+    e.corpo_selecionado = selecionado
 
 
 # ======================================================== #
