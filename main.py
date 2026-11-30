@@ -59,7 +59,8 @@ def posicionar_camera() -> None:
     y = e.camera_distancia * math.cos(el) * math.sin(az)  # y = distancia * cos(elevacao) * sin(azimute)
     z = e.camera_distancia * math.sin(el)  # z = distancia * sin(elevacao)
 
-    glu.gluLookAt(x, y, z, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0)
+    alvo = Point3D(0.0, 0.0, 0.0) if e.corpo_foco is None else e.corpo_foco.pos * c.ESCALA_ESPACIAL
+    glu.gluLookAt(alvo.x + x, alvo.y + y, alvo.z + z, alvo.x, alvo.y, alvo.z, 0.0, 0.0, 1.0)
 
 
 def atualizar_tela() -> None:
@@ -243,15 +244,17 @@ def keyboard(key: bytes, x: int, y: int) -> None:
             e.escala_tempo = 256.0
 
         case b"r":
-            # Reseta posição e zoom da camera
             e.camera_azimute = c.AZIMUTE_PADRAO
             e.camera_elevacao = c.ELEVACAO_PADRAO
             e.camera_distancia = c.ZOOM_PADRAO
-            # Reseta FOV para o valor padrão
             e.camera_fov = c.FOV_PADRAO
+            e.corpo_foco = None
 
         case b"f":
-            pass
+            if e.corpo_selecionado is not None and e.corpo_selecionado is not e.corpo_foco:
+                e.corpo_foco = e.corpo_selecionado
+            else:
+                e.corpo_foco = None
 
         case b"g":
             e.mostrar_grade = not e.mostrar_grade

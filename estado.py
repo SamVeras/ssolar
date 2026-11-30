@@ -27,6 +27,7 @@ camera_azimute: float = AZIMUTE_PADRAO
 camera_elevacao: float = ELEVACAO_PADRAO
 camera_distancia: float = ZOOM_PADRAO
 camera_fov: float = FOV_PADRAO
+corpo_foco: Orbital | None = None  # corpo que a câmera está olhando (None = olhar para o centro do sistema)
 
 mouse_pressionado: bool = False
 mouse_anterior: PointInt = PointInt(0, 0)  # Posição do evento anterior (delta da câmera e modo NEAR dos nomes)
