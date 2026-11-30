@@ -61,6 +61,11 @@ def mundo_para_tela(pos: Point3D) -> Point2D | None:
     return Point2D(x, vp[3] - y)  # inverte o eixo Y para coordenadas de tela
 
 
+def tela_para_mundo(x: int, y: int, z: float) -> Point3D | None:
+    # TODO
+    pass
+
+
 def clamp(n: float, smallest: float, largest: float) -> float:
     """Limita um valor entre um mínimo e um máximo."""
     return max(smallest, min(n, largest))
@@ -84,6 +89,6 @@ def distancia_2d(p1: Point2D, p2: Point2D) -> float:
     return math.sqrt((p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2)
 
 
-# def distancia_3d(p1: Point3D, p2: Point3D) -> float:
-#     """Calcula a distância entre dois pontos 3D."""
-#     return math.sqrt((p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2 + (p1.z - p2.z) ** 2)
+def distancia_3d(p1: Point3D, p2: Point3D) -> float:
+    """Calcula a distância entre dois pontos 3D."""
+    return math.sqrt((p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2 + (p1.z - p2.z) ** 2)

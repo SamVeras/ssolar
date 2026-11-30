@@ -4,9 +4,9 @@ import OpenGL.GL as gl
 import OpenGL.GLU as glu
 import OpenGL.GLUT as glut
 
+import auxiliares as a
 import constantes as c
 import estado as e
-from auxiliares import anos_para_tempo, distancia_2d, magnitude, mundo_para_tela, normalizar, unidades_por_pixel
 from classes import Color, GridMode, NameMode, Point2D, Point3D, ViewMode
 from nbody import Orbital
 
@@ -19,7 +19,7 @@ def desenhar_interface() -> None:
         return
 
     # calcular as posições 2d antes de mexer nas matrizes
-    posicoes = [(corpo, mundo_para_tela(corpo.pos)) for corpo in e.sistema.corpos]
+    posicoes = [(corpo, a.mundo_para_tela(corpo.pos)) for corpo in e.sistema.corpos]
 
     largura = glut.glutGet(glut.GLUT_WINDOW_WIDTH)
     altura = glut.glutGet(glut.GLUT_WINDOW_HEIGHT)
@@ -44,7 +44,7 @@ def desenhar_interface() -> None:
     nome_velocidade = c.VELOCIDADES[e.velocidade_tecla][0]
     aviso_cpu = " (CPU limitada)" if e.limitado_cpu else ""
     desenhar_texto(f"Velocidade: {nome_velocidade}{aviso_cpu}", 20, altura - 90, cor=e.cor_fg)
-    desenhar_texto(f"Tempo simulado: {anos_para_tempo(e.sistema.tempo)}", 20, altura - 110, cor=e.cor_fg)
+    desenhar_texto(f"Tempo simulado: {a.anos_para_tempo(e.sistema.tempo)}", 20, altura - 110, cor=e.cor_fg)
 
     if e.pausado:
         desenhar_texto("PAUSADO", largura - 100, altura - 30, cor=e.cor_fg)
@@ -84,11 +84,18 @@ def mostrar_informacoes(orbital: Orbital) -> None:
     vx, vy, vz = orbital.vel
 
     desenhar_texto(f"Posição: ({x:.2f}, {y:.2f}, {z:.2f})", 20, 20, cor=e.cor_fg)
-    desenhar_texto(f"Velocidade: {magnitude(orbital.vel):.3f} UA/ano ({vx:.2f}, {vy:.2f}, {vz:.2f})", 20, 40, e.cor_fg)
+    desenhar_texto(
+        f"Velocidade: {a.magnitude(orbital.vel):.3f} UA/ano ({vx:.2f}, {vy:.2f}, {vz:.2f})", 20, 40, e.cor_fg
+    )
     desenhar_texto(f"Massa: {orbital.massa:.3e} MSol", 20, 60, cor=e.cor_fg)
     desenhar_texto(f"Densidade: {orbital.densidade:.3f} kg/m³", 20, 80, cor=e.cor_fg)
     desenhar_texto(f"Raio: {orbital.raio:.3e} UA", 20, 100, cor=e.cor_fg)
     desenhar_texto(f"Corpo: {orbital.nome}", 20, 120, cor=e.cor_fg)
+
+
+def desenhar_regua() -> None:
+    # TODO
+    pass
 
 
 def desenhar_eixos(comprimento: float = 1000.0) -> None:
@@ -299,7 +306,7 @@ def desenhar_vetor(pos: Point3D, vetor: Point3D, cor: Color | None = None, compr
 
     # Se o comprimento for zero ou menor, nós mostramos o vetor com seu comprimento original.
     if comprimento > 0.0:
-        vetor = normalizar(vetor) * comprimento
+        vetor = a.normalizar(vetor) * comprimento
 
     gl.glColor4f(*cor, 1.0)
     gl.glBegin(gl.GL_LINES)
@@ -316,7 +323,7 @@ def desenhar_nome(orbital: Orbital, pos: Point2D | None) -> None:
     if pos is None:
         return  # ponto fora da tela
 
-    dist = distancia_2d(pos, Point2D(e.mouse_anterior.x, e.mouse_anterior.y))
+    dist = a.distancia_2d(pos, Point2D(e.mouse_anterior.x, e.mouse_anterior.y))
     if e.namemode_atual == NameMode.NEAR and dist >= c.DISTANCIA_MOUSE_NOMES:
         return
 
@@ -356,7 +363,7 @@ def desenhar_vetores(orbital: Orbital) -> None:
 
 def raio_desenho(orbital: Orbital) -> float:  # TODO: não utilizar com luas?
     altura = glut.glutGet(glut.GLUT_WINDOW_HEIGHT)
-    minimo = c.RAIO_MIN_PIXELS * unidades_por_pixel(altura, e.camera_distancia, e.camera_fov) / c.ESCALA_ESPACIAL
+    minimo = c.RAIO_MIN_PIXELS * a.unidades_por_pixel(altura, e.camera_distancia, e.camera_fov) / c.ESCALA_ESPACIAL
     return max(orbital.raio, minimo)  # nunca desenhar menor que o mínimo
 
 

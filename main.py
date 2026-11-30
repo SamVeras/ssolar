@@ -5,11 +5,11 @@ import OpenGL.GL as gl
 import OpenGL.GLU as glu
 import OpenGL.GLUT as glut
 
+import auxiliares as a
 import constantes as c
 import desenhar as d
 import estado as e
 import fisica
-from auxiliares import clamp, distancia_2d, mundo_para_tela, unidades_por_pixel
 from classes import GridMode, NameMode, Point2D, Point3D, PointInt, ProjectionMode, ViewMode
 from nbody import Orbital
 from sistema_solar import criar_corpos
@@ -87,16 +87,16 @@ def selecionar_orbital(mouse_x: int, mouse_y: int) -> None:
     menor_distancia: float = float("inf")
 
     for corpo in e.sistema.corpos:
-        pos_tela = mundo_para_tela(corpo.pos)
+        pos_tela = a.mundo_para_tela(corpo.pos)
         if pos_tela is None:
             continue
 
-        distancia = distancia_2d(Point2D(mouse_x, mouse_y), pos_tela)
+        distancia = a.distancia_2d(Point2D(mouse_x, mouse_y), pos_tela)
 
-        borda = mundo_para_tela(corpo.pos + Point3D(0.0, 0.0, corpo.raio))
+        borda = a.mundo_para_tela(corpo.pos + Point3D(0.0, 0.0, corpo.raio))
         if not borda:
             continue
-        raio_2d = distancia_2d(pos_tela, borda)
+        raio_2d = a.distancia_2d(pos_tela, borda)
 
         if distancia <= raio_2d + c.DISTANCIA_CLICK and distancia < menor_distancia:
             selecionado = corpo
@@ -158,6 +158,8 @@ def display() -> None:
 
     calcular_fps()
 
+    # d.desenhar_regua()
+
     d.desenhar_interface()
 
     glut.glutSwapBuffers()
@@ -174,7 +176,7 @@ def reshape(width: int, height: int) -> None:
 
     match e.projecao_atual:
         case ProjectionMode.ORTHOGRAPHIC:
-            escala = unidades_por_pixel(height, e.camera_distancia, e.camera_fov)
+            escala = a.unidades_por_pixel(height, e.camera_distancia, e.camera_fov)
             gl.glOrtho(
                 -width / 2 * escala,
                 width / 2 * escala,
@@ -295,6 +297,9 @@ def mouse(button: int, state: int, x: int, y: int) -> None:
                 selecionar_orbital(x, y)
             e.mouse_arrastado = False
 
+    if button == glut.GLUT_RIGHT_BUTTON and state == glut.GLUT_DOWN:
+        pass
+
 
 def mouse_move(x: int, y: int) -> None:
     if not e.mouse_pressionado:
@@ -331,14 +336,14 @@ def mouse_wheel(button: int, dir: int, x: int, y: int) -> None:
             e.camera_fov -= c.FOV_PASSO
         else:
             e.camera_fov += c.FOV_PASSO
-        e.camera_fov = clamp(e.camera_fov, c.FOV_MIN, c.FOV_MAX)
+        e.camera_fov = a.clamp(e.camera_fov, c.FOV_MIN, c.FOV_MAX)
 
     else:
         if dir > 0:
             e.camera_distancia *= c.ZOOM_FATOR
         else:
             e.camera_distancia /= c.ZOOM_FATOR
-        e.camera_distancia = clamp(e.camera_distancia, c.ZOOM_MIN, c.ZOOM_MAX)
+        e.camera_distancia = a.clamp(e.camera_distancia, c.ZOOM_MIN, c.ZOOM_MAX)
 
     atualizar_tela()
 

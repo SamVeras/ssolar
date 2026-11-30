@@ -52,3 +52,4 @@ cor_fg: Color = WIN_FG_COLOR
 cor_bg: Color = WIN_BG_COLOR
 
 corpo_selecionado: Orbital | None = None
+# regua: list[Point3D] = []
