@@ -8,7 +8,7 @@ SUAVIZACAO: float = 1e-5  # Fator de suavização para evitar singularidades na 
 TRAJETORIA_MAX: int = 100  # Número máximo de pontos na trajetória de um corpo orbital
 TRAJETORIA_PERIODO_PADRAO: float = 1.0  # (anos) A trajetória guarda ~1 período; este é o usado se o corpo não informar
 
-DIAS_POR_ANO: float = 365.25  # considerando anos bissextos
+DIAS_POR_ANO: float = 365.25  # considerando anos bissextos # TODO utilizar uma escala menor ainda?
 PASSOS_POR_ANO: int = 1461  # Número de passos de integração por ano (1461 = 6 horas)
 PASSOS_MIN_ORBITA: int = 20  # Órbitas com menos menos passos que isso são imprecisas/instáveis e são descartadas
 DT: float = 1.0 / PASSOS_POR_ANO  # Passo de integração (em anos)

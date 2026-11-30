@@ -9,7 +9,7 @@ import constantes as c
 import desenhar as d
 import estado as e
 import fisica
-from auxiliares import clamp, distancia_2d, mundo_para_tela
+from auxiliares import clamp, distancia_2d, mundo_para_tela, unidades_por_pixel
 from classes import NameMode, Point2D, Point3D, PointInt, ProjectionMode, ViewMode
 from nbody import Orbital
 from sistema_solar import criar_corpos
@@ -123,7 +123,7 @@ def timer(value: int) -> None:
         velocidade = c.VELOCIDADES[e.velocidade_tecla][1]  # anos simulados por segundo
 
         dt = min(fisica.DT, velocidade * c.TIMER / 1000 / c.PASSOS_POR_TICK)
-        e.tempo_acumulado += delta_tempo * e.escala_tempo
+        e.tempo_acumulado += delta_tempo * velocidade
 
         e.limitado_cpu = False
         limite = time.perf_counter() + c.ORCAMENTO_SIMULACAO  # até quando podemos gastar em simular nessa chamada
@@ -174,7 +174,7 @@ def reshape(width: int, height: int) -> None:
 
     match e.projecao_atual:
         case ProjectionMode.ORTHOGRAPHIC:
-            escala = e.camera_distancia / c.ZOOM_PADRAO
+            escala = unidades_por_pixel(height, e.camera_distancia, e.camera_fov)
             gl.glOrtho(
                 -width / 2 * escala,
                 width / 2 * escala,

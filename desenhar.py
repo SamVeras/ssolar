@@ -45,7 +45,7 @@ def desenhar_interface() -> None:
     desenhar_texto(f"Tempo simulado: {e.sistema.tempo:.2f} anos", 20, altura - 110, cor=e.cor_fg)
 
     if e.corpo_foco is not None:
-        desenhar_texto(f"Foco: {e.corpo_foco.nome}", 20, altura - 110, cor=e.cor_fg)
+        desenhar_texto(f"Foco: {e.corpo_foco.nome}", 20, altura - 130, cor=e.cor_fg)
 
     if e.corpo_selecionado:
         mostrar_informacoes(e.corpo_selecionado)

@@ -50,7 +50,7 @@ def criar_corpo(nome: str, criados: dict[str, Orbital] | None = None, angulo: fl
 def criar_corpos() -> list[Orbital]:
     """Cria os corpos na ordem dada (o pai de cada um deve vir antes dele).
 
-    Corpos cuja órbita tem menos de PASSOS_MIN_POR_ORBITA passos de integração (ou cujo pai foi
+    Corpos cuja órbita tem menos de PASSOS_MIN_ORBITA passos de integração (ou cujo pai foi
     descartado) não são criados: o passo DT não consegue acompanhar eeles seriam lançados para longe.
     """
     criados: dict[str, Orbital] = {}
