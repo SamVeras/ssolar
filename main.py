@@ -247,10 +247,11 @@ def keyboard(key: bytes, x: int, y: int) -> None:
             e.camera_azimute = c.AZIMUTE_PADRAO
             e.camera_elevacao = c.ELEVACAO_PADRAO
             e.camera_distancia = c.ZOOM_PADRAO
-
-        case b"f":
             # Reseta FOV para o valor padrão
             e.camera_fov = c.FOV_PADRAO
+
+        case b"f":
+            pass
 
         case b"g":
             e.mostrar_grade = not e.mostrar_grade
@@ -368,6 +369,7 @@ def main() -> None:
     registrar_callbacks()
     for corpo in criar_corpos():
         e.sistema.adicionar_corpo(corpo)
+    e.sistema.referencial_baricentrico()  # centro de massa na origem e momento total zero (o Sol não fica parado)
     glut.glutMainLoop()
 
 

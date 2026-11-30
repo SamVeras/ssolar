@@ -1,8 +1,17 @@
 import math
 
 from classes import Color, Point3D
-from fisica import GRAVITACAO
+from fisica import ANGULO_OURO_RAD, DT, GRAVITACAO, PASSOS_MIN_ORBITA, TRAJETORIA_PERIODO_PADRAO
 from nbody import Orbital
+
+
+def periodo_orbital(nome: str) -> float:
+    """Periodo em anos da órbita circular do corpo em torno do seu pai."""
+    r = DISTANCIAS[nome]
+    pai = PAIS[nome]
+    m = MASSAS[nome]
+    pm = MASSAS[pai] if pai is not None else 0.0
+    return 2 * math.pi * math.sqrt(r**3 / (GRAVITACAO * (m + pm)))  # T = 2π√(r³/GM)
 
 
 def criar_corpo(nome: str, criados: dict[str, Orbital] | None = None, angulo: float = 0.0) -> Orbital:
@@ -34,14 +43,31 @@ def criar_corpo(nome: str, criados: dict[str, Orbital] | None = None, angulo: fl
         densidade=DENSIDADES[nome],
         nome=nome,
         cor=CORES[nome],
+        periodo=periodo_orbital(nome) if pai_nome is not None else TRAJETORIA_PERIODO_PADRAO,
     )
 
 
 def criar_corpos() -> list[Orbital]:
-    """Cria os corpos na ordem dada (o pai de cada um deve vir antes dele)."""
+    """Cria os corpos na ordem dada (o pai de cada um deve vir antes dele).
+
+    Corpos cuja órbita tem menos de PASSOS_MIN_POR_ORBITA passos de integração (ou cujo pai foi
+    descartado) não são criados: o passo DT não consegue acompanhar eeles seriam lançados para longe.
+    """
     criados: dict[str, Orbital] = {}
-    for nome in NOMES:
-        criados[nome] = criar_corpo(nome, criados)
+    descartados: list[str] = []
+
+    for i, nome in enumerate(NOMES):
+        pai = PAIS[nome]
+        if pai is not None and (pai not in criados or periodo_orbital(nome) < PASSOS_MIN_ORBITA * DT):
+            descartados.append(nome)
+            continue
+
+        angulo = (i * ANGULO_OURO_RAD) % (2 * math.pi)  # espalhar os corpos com ângulo dourado
+        criados[nome] = criar_corpo(nome, criados, angulo)
+
+    if descartados:
+        print(f"Descartados {len(descartados)} corpos com órbitas instáveis: {', '.join(descartados)}")
+
     return list(criados.values())
 
 
