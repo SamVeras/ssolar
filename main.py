@@ -120,15 +120,20 @@ def timer(value: int) -> None:
     e.ultimo_tempo = agora
 
     if not e.pausado:
+        velocidade = c.VELOCIDADES[e.velocidade_tecla][1]  # anos simulados por segundo
+
+        dt = min(fisica.DT, velocidade * c.TIMER / 1000 / c.PASSOS_POR_TICK)
         e.tempo_acumulado += delta_tempo * e.escala_tempo
 
+        e.limitado_cpu = False
         limite = time.perf_counter() + c.ORCAMENTO_SIMULACAO  # até quando podemos gastar em simular nessa chamada
-        while e.tempo_acumulado >= fisica.DT:
+        while e.tempo_acumulado >= dt:
             if time.perf_counter() >= limite:
                 e.tempo_acumulado = 0.0  # descarta o tempo restante
+                e.limitado_cpu = True
                 break
-            e.sistema.atualizar(fisica.DT)
-            e.tempo_acumulado -= fisica.DT
+            e.sistema.atualizar(dt)
+            e.tempo_acumulado -= dt
 
     glut.glutPostRedisplay()
     glut.glutTimerFunc(c.TIMER, timer, 0)
@@ -213,35 +218,8 @@ def keyboard(key: bytes, x: int, y: int) -> None:
         case b" ":
             e.pausado = not e.pausado
 
-        case b"1":
-            e.escala_tempo = 0.5
-
-        case b"2":
-            e.escala_tempo = 1.0
-
-        case b"3":
-            e.escala_tempo = 2.0
-
-        case b"4":
-            e.escala_tempo = 4.0
-
-        case b"5":
-            e.escala_tempo = 8.0
-
-        case b"6":
-            e.escala_tempo = 16.0
-
-        case b"7":
-            e.escala_tempo = 32.0
-
-        case b"8":
-            e.escala_tempo = 64.0
-
-        case b"9":
-            e.escala_tempo = 128.0
-
-        case b"0":
-            e.escala_tempo = 256.0
+        case _ if key in c.VELOCIDADES:
+            e.velocidade_tecla = key
 
         case b"r":
             e.camera_azimute = c.AZIMUTE_PADRAO

@@ -1,5 +1,6 @@
 import time
 
+import constantes as c
 from classes import Color, NameMode, PointInt, ProjectionMode, ViewMode
 from constantes import AZIMUTE_PADRAO, ELEVACAO_PADRAO, FOV_PADRAO, WIN_BG_COLOR, WIN_FG_COLOR, ZOOM_PADRAO
 from nbody import Orbital, SistemaOrbital
@@ -12,6 +13,8 @@ sistema = SistemaOrbital()  # Instância do sistema n-body
 
 pausado: bool = False
 escala_tempo: float = 1.0
+velocidade_tecla: bytes = c.VELOCIDADE_PADRAO
+limitado_cpu: bool = False  # verdadeiro quando a cpu não dá conta de simular na velocidade pedida
 tempo_acumulado: float = 0.0
 ultimo_tempo: float = -1.0
 

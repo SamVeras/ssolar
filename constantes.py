@@ -1,4 +1,5 @@
 from classes import Color
+from fisica import DIAS_POR_ANO
 
 # Visualização
 ESPESSURA_LINHAS: float = 1.5  # Espessura das linhas desenhadas na tela
@@ -13,6 +14,21 @@ RAIO_MIN_PIXELS: float = 3.0  # Raio mínimo de um corpo em pixels (para não su
 
 TIMER: int = 8  # ms entre quadros (independente de DT)
 ORCAMENTO_SIMULACAO: float = 0.010  # máx. de segundos reais gastos em passos de física por chamada do timer
+PASSOS_POR_TICK: int = 2
+
+VELOCIDADES: dict[bytes, tuple[str, float]] = {
+    b"1": ("1 dia/s", 1 / DIAS_POR_ANO),
+    b"2": ("2 dias/s", 2 / DIAS_POR_ANO),
+    b"3": ("4 dias/s", 4 / DIAS_POR_ANO),
+    b"4": ("1 semana/s", 7 / DIAS_POR_ANO),
+    b"5": ("2 semanas/s", 14 / DIAS_POR_ANO),
+    b"6": ("1 mês/s", 1 / 12),
+    b"7": ("2 meses/s", 2 / 12),
+    b"8": ("6 meses/s", 6 / 12),
+    b"9": ("1 ano/s", 1.0),
+    b"0": ("10 anos/s", 10.0),
+}
+VELOCIDADE_PADRAO: bytes = b"4"
 
 # Janela
 WIN_TITLE: bytes = b"Interpolacao de Polinomios"
@@ -43,4 +59,4 @@ FOV_PADRAO: float = 60.0
 FOV_PASSO: float = 1.0
 FOV_MAX: float = 120.0
 FOV_MIN: float = 1.0
-VETORES_ESCALA: float = 0.5  # Escala para visualização dos vetores dos corpos
+VETORES_ESCALA: float = 0.001  # Escala para visualização dos vetores dos corpos

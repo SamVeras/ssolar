@@ -38,7 +38,11 @@ def desenhar_interface() -> None:
     desenhar_texto("Simulação N-Body", 20, altura - 30, cor=e.cor_fg)
     desenhar_texto(f"FPS: {e.fps:.2f}", 20, altura - 50, cor=e.cor_fg)
     desenhar_texto(f"Número de corpos: {len(e.sistema.corpos)}", 20, altura - 70, cor=e.cor_fg)
-    desenhar_texto(f"Escala de tempo: {e.escala_tempo:.2f}x", 20, altura - 90, cor=e.cor_fg)
+    # desenhar_texto(f"Escala de tempo: {e.escala_tempo:.2f}x", 20, altura - 90, cor=e.cor_fg)
+    nome_velocidade = c.VELOCIDADES[e.velocidade_tecla][0]
+    aviso_cpu = " (CPU limitada)" if e.limitado_cpu else ""
+    desenhar_texto(f"Velocidade: {nome_velocidade}{aviso_cpu}", 20, altura - 90, cor=e.cor_fg)
+    desenhar_texto(f"Tempo simulado: {e.sistema.tempo:.2f} anos", 20, altura - 110, cor=e.cor_fg)
 
     if e.corpo_foco is not None:
         desenhar_texto(f"Foco: {e.corpo_foco.nome}", 20, altura - 110, cor=e.cor_fg)
