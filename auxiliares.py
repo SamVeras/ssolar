@@ -12,6 +12,11 @@ from classes import Point2D, Point3D
 # TODO funções que convertem valores reais em unidades astronômicas (e vice-versa) para auxiliar na criação de corpos e visualização de dados
 
 
+def unidades_por_pixel(altura: int, distancia_tela: float, fov: float) -> float:
+    """Unidades da cena que cabem em um pixel, na distância da tela (em unidades da cena)."""
+    return 2 * distancia_tela * math.tan(math.radians(fov) / 2) / max(1, altura)
+
+
 def distancia_mouse_ponto3d(ponto: Point3D, mouse_x: int, mouse_y: int) -> float:
     """Calcula a distância entre um ponto 3D e a posição do mouse na tela."""
     ponto_tela = mundo_para_tela(ponto)

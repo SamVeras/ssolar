@@ -9,6 +9,7 @@ TRAJETORIA_ALPHA: float = 0.4  # Maior transparência da trajetória
 TAMANHO_GRADE_EIXOS: float = 100.0
 ESCALA_ESPACIAL: float = 100.0  # Fator para ajustar distancias e tamanhos para visualização
 FPS_UPDATE_RATE: int = 6  # Quantas vezes por segundo o FPS é atualizado na tela
+RAIO_MIN_PIXELS: float = 3.0  # Raio mínimo de um corpo em pixels (para não sumir na tela)
 
 TIMER: int = 8  # ms entre quadros (independente de DT)
 ORCAMENTO_SIMULACAO: float = 0.010  # máx. de segundos reais gastos em passos de física por chamada do timer
@@ -30,13 +31,13 @@ ATRACAO_COR: Color = Color(1.0, 1.0, 0.0)  # Cor do vetor de atração
 
 # Camera
 MOUSE_SENSIBILIDADE: float = 0.3
-DISTANCIA_CLIP: float = 10000.0
+DISTANCIA_CLIP: float = 100000.0
 CLIP_PERTO_FRACAO: float = 0.01  # palnno de corte próximo, como fração da distância da câmera ao alvo
 AZIMUTE_PADRAO: float = 45.0
 ELEVACAO_PADRAO: float = 35.264
 ZOOM_PADRAO: float = 300.0
 ZOOM_FATOR: float = 0.9  # scroll multiplica (zoom in) ou divide (zoom out)
-ZOOM_MAX: float = 5000.0
+ZOOM_MAX: float = 20000.0
 ZOOM_MIN: float = 1.0
 FOV_PADRAO: float = 60.0
 FOV_PASSO: float = 1.0

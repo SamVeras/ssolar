@@ -4,7 +4,7 @@ import OpenGL.GLUT as glut
 
 import constantes as c
 import estado as e
-from auxiliares import distancia_2d, magnitude, mundo_para_tela, normalizar
+from auxiliares import distancia_2d, magnitude, mundo_para_tela, normalizar, unidades_por_pixel
 from classes import Color, NameMode, Point2D, Point3D, ViewMode
 from nbody import Orbital
 
@@ -214,6 +214,10 @@ def desenhar_trajetoria(orbital: Orbital) -> None:
         gl.glColor4f(*orbital.cor, alpha)  # Gradiente
         gl.glVertex3f(*ponto)
 
+    # o último ponto guardado pode estar atrás do corpo; fecha a linha na posição atual
+    gl.glColor4f(*orbital.cor, c.TRAJETORIA_ALPHA)
+    gl.glVertex3f(*orbital.pos)
+
     gl.glEnd()
     # gl.glDisable(gl.GL_LINE_STIPPLE)
 
@@ -280,23 +284,29 @@ def desenhar_vetores(orbital: Orbital) -> None:
     desenhar_atracao(orbital)
 
 
+def raio_desenho(orbital: Orbital) -> float:  # TODO: não utilizar com luas?
+    altura = glut.glutGet(glut.GLUT_WINDOW_HEIGHT)
+    minimo = c.RAIO_MIN_PIXELS * unidades_por_pixel(altura, e.camera_distancia, e.camera_fov) / c.ESCALA_ESPACIAL
+    return max(orbital.raio, minimo)  # nunca desenhar menor que o mínimo
+
+
 def desenhar_orbital(orbital: Orbital) -> None:
     """Desenha um corpo orbital na tela."""
-    gl.glPushMatrix()
+    raio = raio_desenho(orbital)
 
+    gl.glPushMatrix()
     gl.glTranslatef(*orbital.pos)
     gl.glColor3f(*orbital.cor)
 
     match e.viewmode_atual:
         case ViewMode.WIRE:
-            glut.glutWireSphere(orbital.raio, 64, 32)
+            glut.glutWireSphere(raio, 24, 16)
         case ViewMode.SOLID:
-            glut.glutSolidSphere(orbital.raio, 64, 32)
+            glut.glutSolidSphere(raio, 24, 16)
         case ViewMode.SOLID_WIRE:
-            # gl.glColor3f(*cor_fg)
             gl.glColor3f(*c.WIN_BG_COLOR)  # preto fica melhor em light e dark
-            glut.glutWireSphere(orbital.raio, 64, 32)
+            glut.glutWireSphere(raio, 24, 16)
             gl.glColor3f(*orbital.cor)
-            glut.glutSolidSphere(orbital.raio * 0.95, 64, 32)
+            glut.glutSolidSphere(raio * 0.95, 24, 16)
 
     gl.glPopMatrix()
