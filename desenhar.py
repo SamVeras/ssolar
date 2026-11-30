@@ -4,7 +4,7 @@ import OpenGL.GLUT as glut
 
 import constantes as c
 import estado as e
-from auxiliares import distancia_2d, magnitude, mundo_para_tela, normalizar, unidades_por_pixel
+from auxiliares import anos_para_tempo, distancia_2d, magnitude, mundo_para_tela, normalizar, unidades_por_pixel
 from classes import Color, NameMode, Point2D, Point3D, ViewMode
 from nbody import Orbital
 
@@ -42,7 +42,10 @@ def desenhar_interface() -> None:
     nome_velocidade = c.VELOCIDADES[e.velocidade_tecla][0]
     aviso_cpu = " (CPU limitada)" if e.limitado_cpu else ""
     desenhar_texto(f"Velocidade: {nome_velocidade}{aviso_cpu}", 20, altura - 90, cor=e.cor_fg)
-    desenhar_texto(f"Tempo simulado: {e.sistema.tempo:.2f} anos", 20, altura - 110, cor=e.cor_fg)
+    desenhar_texto(f"Tempo simulado: {anos_para_tempo(e.sistema.tempo)}", 20, altura - 110, cor=e.cor_fg)
+
+    if e.pausado:
+        desenhar_texto("PAUSADO", largura - 100, altura - 30, cor=e.cor_fg)
 
     if e.corpo_foco is not None:
         desenhar_texto(f"Foco: {e.corpo_foco.nome}", 20, altura - 130, cor=e.cor_fg)
@@ -133,6 +136,7 @@ def desenhar_eixos(comprimento: float = 1000.0) -> None:
     gl.glDisable(gl.GL_LINE_STIPPLE)
 
 
+# TODO fazer uma grade circular? com quadrantes
 def desenhar_grade(tamanho: float = 1000.0, passo: float = 50.0, cor: Color | None = None) -> None:
     """Desenha uma grade no plano XY."""
     if not e.mostrar_grade:

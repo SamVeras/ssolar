@@ -9,7 +9,8 @@ TRAJETORIA_MAX: int = 100  # Número máximo de pontos na trajetória de um corp
 TRAJETORIA_PERIODO_PADRAO: float = 1.0  # (anos) A trajetória guarda ~1 período; este é o usado se o corpo não informar
 
 DIAS_POR_ANO: float = 365.25  # considerando anos bissextos # TODO utilizar uma escala menor ainda?
-PASSOS_POR_ANO: int = 1461  # Número de passos de integração por ano (1461 = 6 horas)
+# 1461 = 6 horas [24h/6h = 4 passos/dia, 365.25 dias * 4 passos/dia = 1461 passos/ano]
+PASSOS_POR_ANO: int = 1461  # Número de passos de integração por ano
 PASSOS_MIN_ORBITA: int = 20  # Órbitas com menos menos passos que isso são imprecisas/instáveis e são descartadas
 DT: float = 1.0 / PASSOS_POR_ANO  # Passo de integração (em anos)
 

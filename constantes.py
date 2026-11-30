@@ -17,16 +17,16 @@ ORCAMENTO_SIMULACAO: float = 0.010  # máx. de segundos reais gastos em passos d
 PASSOS_POR_TICK: int = 2
 
 VELOCIDADES: dict[bytes, tuple[str, float]] = {
-    b"1": ("1 dia/s", 1 / DIAS_POR_ANO),
-    b"2": ("2 dias/s", 2 / DIAS_POR_ANO),
-    b"3": ("4 dias/s", 4 / DIAS_POR_ANO),
-    b"4": ("1 semana/s", 7 / DIAS_POR_ANO),
-    b"5": ("2 semanas/s", 14 / DIAS_POR_ANO),
-    b"6": ("1 mês/s", 1 / 12),
-    b"7": ("2 meses/s", 2 / 12),
-    b"8": ("6 meses/s", 6 / 12),
-    b"9": ("1 ano/s", 1.0),
-    b"0": ("10 anos/s", 10.0),
+    b"1": ("1 segundo/s", 1 / (DIAS_POR_ANO * 24 * 60 * 60)),
+    b"2": ("1 minuto/s", 1 / (DIAS_POR_ANO * 24 * 60)),
+    b"3": ("1 hora/s", 1 / (DIAS_POR_ANO * 24)),
+    b"4": ("1 dia/s", 1 / DIAS_POR_ANO),
+    b"5": ("1 semana/s", 7 / DIAS_POR_ANO),
+    b"6": ("2 semanas/s", 14 / DIAS_POR_ANO),
+    b"7": ("1 mês/s", 1 / 12),
+    b"8": ("2 meses/s", 2 / 12),
+    b"9": ("6 meses/s", 6 / 12),
+    b"0": ("1 anos/s", 1.0),
 }
 VELOCIDADE_PADRAO: bytes = b"4"
 

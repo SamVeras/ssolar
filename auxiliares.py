@@ -12,6 +12,25 @@ from classes import Point2D, Point3D
 # TODO funções que convertem valores reais em unidades astronômicas (e vice-versa) para auxiliar na criação de corpos e visualização de dados
 
 
+def anos_para_tempo(anos: float) -> str:
+    # TODO levar em conta anos bissextos? não sei se ligo pra isso
+    total: int = int(anos * 365.25 * 24 * 60 * 60)
+    a, total = divmod(total, 31_557_600)
+    d, total = divmod(total, 86_400)
+    h, total = divmod(total, 3_600)
+    m, s = divmod(total, 60)
+
+    strings: list[str] = [
+        f"{a}a" if a else "",
+        f"{d}d" if d else "",
+        f"{h}h" if h else "",
+        f"{m}m" if m else "",
+        f"{s}s" if s else "",
+    ]
+
+    return " ".join([s for s in strings if s]) or "0s"
+
+
 def unidades_por_pixel(altura: int, distancia_tela: float, fov: float) -> float:
     """Unidades da cena que cabem em um pixel, na distância da tela (em unidades da cena)."""
     return 2 * distancia_tela * math.tan(math.radians(fov) / 2) / max(1, altura)
