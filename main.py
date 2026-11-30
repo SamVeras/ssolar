@@ -10,7 +10,7 @@ import constantes as c
 import desenhar as d
 import estado as e
 import fisica
-from classes import GridMode, NameMode, Point2D, Point3D, PointInt, ProjectionMode, Regua, ViewMode
+from classes import GridMode, NameMode, Point2D, Point3D, PointInt, ProjectionMode, Regua, SizeMode, ViewMode
 from nbody import Orbital
 from sistema_solar import criar_corpos
 
@@ -158,8 +158,8 @@ def display() -> None:
 
     calcular_fps()
 
-    if e.regua:
-        d.desenhar_regua(e.regua)
+    for regua in e.reguas:
+        d.desenhar_regua(regua)
 
     d.desenhar_interface()
 
@@ -255,13 +255,24 @@ def keyboard(key: bytes, x: int, y: int) -> None:
         case b"t":
             e.mostrar_trajetoria = not e.mostrar_trajetoria
 
+        case b"s":
+            if e.sizemode_atual == SizeMode.REAL:
+                e.sizemode_atual = SizeMode.VISUAL
+            elif e.sizemode_atual == SizeMode.VISUAL:
+                e.sizemode_atual = SizeMode.REAL
+            else:
+                raise ValueError(f"Modo de tamanho desconhecido: {e.sizemode_atual}")
+
         case b"n":
-            if e.namemode_atual == NameMode.ALL:
+            if e.namemode_atual == NameMode.MAJOR:
+                e.namemode_atual = NameMode.ALL
+            elif e.namemode_atual == NameMode.ALL:
                 e.namemode_atual = NameMode.NEAR
             elif e.namemode_atual == NameMode.NEAR:
                 e.namemode_atual = NameMode.NONE
             else:
-                e.namemode_atual = NameMode.ALL
+                e.namemode_atual = NameMode.MAJOR
+            print(e.namemode_atual)
 
         case b"z":
             e.mostrar_atracao = not e.mostrar_atracao
@@ -303,11 +314,11 @@ def mouse(button: int, state: int, x: int, y: int) -> None:
         if pos is not None:
             if e.regua_ponto is None:
                 e.regua_ponto = pos
-            elif a.distancia_3d(e.regua_ponto, pos) < 0.01:
-                e.regua = None
+            elif a.distancia_3d(e.regua_ponto, pos) < 0.001:
+                e.reguas = []
                 e.regua_ponto = None
             else:
-                e.regua = Regua(p1=e.regua_ponto, p2=pos)
+                e.reguas.append(Regua(p1=e.regua_ponto, p2=pos))
                 e.regua_ponto = None
 
 

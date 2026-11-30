@@ -35,6 +35,7 @@ def criar_corpo(nome: str, criados: dict[str, Orbital] | None = None, angulo: fl
         pos = Point3D(pai.pos.x + r * c, pai.pos.y + r * s, pai.pos.z)
         vel = Point3D(pai.vel.x - v * s, pai.vel.y + v * c, pai.vel.z)
 
+    lua = pai_nome is not None and pai_nome != "Sol"  # é lua se tiver pai e não for o Sol
     return Orbital(
         pos=pos,
         vel=vel,
@@ -43,6 +44,7 @@ def criar_corpo(nome: str, criados: dict[str, Orbital] | None = None, angulo: fl
         densidade=DENSIDADES[nome],
         nome=nome,
         cor=CORES[nome],
+        lua=lua,
         periodo=periodo_orbital(nome) if pai_nome is not None else TRAJETORIA_PERIODO_PADRAO,
     )
 

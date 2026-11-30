@@ -8,6 +8,11 @@ from numpy.random import uniform
 # ======================================================== #
 
 
+class SizeMode(Enum):
+    REAL = auto()
+    VISUAL = auto()
+
+
 class GridMode(Enum):
     QUADRANT = auto()
     CIRCULAR = auto()
@@ -27,6 +32,7 @@ class ViewMode(Enum):
 class NameMode(Enum):
     NONE = auto()
     NEAR = auto()
+    MAJOR = auto()
     ALL = auto()
 
 

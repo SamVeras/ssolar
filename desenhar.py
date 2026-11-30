@@ -7,7 +7,7 @@ import OpenGL.GLUT as glut
 import auxiliares as a
 import constantes as c
 import estado as e
-from classes import Color, GridMode, NameMode, Point2D, Point3D, Regua, ViewMode
+from classes import Color, GridMode, NameMode, Point2D, Point3D, Regua, SizeMode, ViewMode
 from nbody import Orbital
 
 FONTE_2D = glut.GLUT_BITMAP_HELVETICA_12  # pyright: ignore
@@ -124,7 +124,7 @@ def desenhar_regua(regua: Regua) -> None:
     gl.glVertex3f(regua.p2.x, regua.p2.y, regua.p2.z + 0.05)
     gl.glEnd()
 
-    desenhar_texto(f"{regua.comprimento:.2f} UA", *(regua.p1 + regua.p2) * 0.5, cor=c.REGUA_COR)
+    desenhar_texto(f"{regua.comprimento:.5f} UA", *(regua.p1 + regua.p2) * 0.5, cor=c.REGUA_COR)
 
 
 def desenhar_eixos(comprimento: float = 1000.0) -> None:
@@ -352,8 +352,11 @@ def desenhar_nome(orbital: Orbital, pos: Point2D | None) -> None:
     if pos is None:
         return  # ponto fora da tela
 
-    dist = a.distancia_2d(pos, Point2D(e.mouse_anterior.x, e.mouse_anterior.y))
-    if e.namemode_atual == NameMode.NEAR and dist >= c.DISTANCIA_MOUSE_NOMES:
+    mouse_dist = a.distancia_2d(pos, Point2D(e.mouse_anterior.x, e.mouse_anterior.y))
+    if e.namemode_atual == NameMode.NEAR and mouse_dist >= c.DISTANCIA_MOUSE_NOMES:
+        return
+
+    if e.namemode_atual == NameMode.MAJOR and orbital.lua and e.camera_distancia > c.DISTANCIA_NOME_LUAS:
         return
 
     texto = orbital.nome.encode("latin-1", errors="replace")
@@ -390,15 +393,22 @@ def desenhar_vetores(orbital: Orbital) -> None:
     desenhar_atracao(orbital)
 
 
-def raio_desenho(orbital: Orbital) -> float:  # TODO: não utilizar com luas?
+def raio_desenho(orbital: Orbital) -> float:
     altura = glut.glutGet(glut.GLUT_WINDOW_HEIGHT)
-    minimo = c.RAIO_MIN_PIXELS * a.unidades_por_pixel(altura, e.camera_distancia, e.camera_fov) / c.ESCALA_ESPACIAL
+    raio_min = c.RAIO_MIN_PIXELS_LUA if orbital.lua else c.RAIO_MIN_PIXELS
+    minimo = raio_min * a.unidades_por_pixel(altura, e.camera_distancia, e.camera_fov) / c.ESCALA_ESPACIAL
     return max(orbital.raio, minimo)  # nunca desenhar menor que o mínimo
 
 
 def desenhar_orbital(orbital: Orbital) -> None:
     """Desenha um corpo orbital na tela."""
-    raio = raio_desenho(orbital)
+
+    if e.sizemode_atual == SizeMode.REAL:
+        raio = orbital.raio
+    elif e.sizemode_atual == SizeMode.VISUAL:
+        raio = raio_desenho(orbital)
+    else:
+        raise ValueError(f"Modo de tamanho desconhecido: {e.sizemode_atual}")
 
     gl.glPushMatrix()
     gl.glTranslatef(*orbital.pos)

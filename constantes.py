@@ -11,7 +11,9 @@ TAMANHO_GRADE_EIXOS: float = 100.0
 ESCALA_ESPACIAL: float = 100.0  # Fator para ajustar distancias e tamanhos para visualização
 FPS_UPDATE_RATE: int = 6  # Quantas vezes por segundo o FPS é atualizado na tela
 RAIO_MIN_PIXELS: float = 3.0  # Raio mínimo de um corpo em pixels (para não sumir na tela)
+RAIO_MIN_PIXELS_LUA: float = 1.0  # Raio mínimo de um corpo em pixels (para não sumir na tela)
 MAX_REGUAS: int = 5  # Número máximo de réguas desenhadas na tela, adicionar mais remove a mais antiga
+DISTANCIA_NOME_LUAS: float = 30.0  # Distância da câmera para mostrar o nome das luas
 
 TIMER: int = 8  # ms entre quadros (independente de DT)
 ORCAMENTO_SIMULACAO: float = 0.010  # máx. de segundos reais gastos em passos de física por chamada do timer

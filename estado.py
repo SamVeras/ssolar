@@ -1,7 +1,7 @@
 import time
 
 import constantes as c
-from classes import Color, GridMode, NameMode, Point3D, PointInt, ProjectionMode, Regua, ViewMode
+from classes import Color, GridMode, NameMode, Point3D, PointInt, ProjectionMode, Regua, SizeMode, ViewMode
 from constantes import AZIMUTE_PADRAO, ELEVACAO_PADRAO, FOV_PADRAO, WIN_BG_COLOR, WIN_FG_COLOR, ZOOM_PADRAO
 from nbody import Orbital, SistemaOrbital
 
@@ -24,8 +24,9 @@ ultimo_fps: float = time.perf_counter()
 
 projecao_atual = ProjectionMode.PERSPECTIVE
 viewmode_atual = ViewMode.SOLID
-namemode_atual = NameMode.ALL
+namemode_atual = NameMode.MAJOR
 gridmode_atual = GridMode.QUADRANT
+sizemode_atual = SizeMode.VISUAL
 
 camera_azimute: float = AZIMUTE_PADRAO
 camera_elevacao: float = ELEVACAO_PADRAO
@@ -52,5 +53,5 @@ cor_fg: Color = WIN_FG_COLOR
 cor_bg: Color = WIN_BG_COLOR
 
 corpo_selecionado: Orbital | None = None
-regua: Regua | None = None
+reguas: list[Regua] = []
 regua_ponto: Point3D | None = None  # variável para armazenar o ponto inicial da régua

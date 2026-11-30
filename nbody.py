@@ -35,6 +35,7 @@ class Orbital:
     trajetoria: deque[Point3D] = field(init=False, default_factory=lambda: deque(maxlen=TRAJETORIA_MAX))
     proximo_ponto: float = field(init=False, default=0.0)  # Tempo simulado para o próximo ponto da trajetória
     ultima_forca: Point3D = field(init=False, default_factory=lambda: Point3D(0.0, 0.0, 0.0))
+    lua: bool = False
 
     contador: ClassVar[int] = 0  # Contador de instâncias da classe Orbital
 
