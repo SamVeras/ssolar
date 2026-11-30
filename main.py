@@ -10,7 +10,7 @@ import desenhar as d
 import estado as e
 import fisica
 from auxiliares import clamp, distancia_2d, mundo_para_tela, unidades_por_pixel
-from classes import NameMode, Point2D, Point3D, PointInt, ProjectionMode, ViewMode
+from classes import GridMode, NameMode, Point2D, Point3D, PointInt, ProjectionMode, ViewMode
 from nbody import Orbital
 from sistema_solar import criar_corpos
 
@@ -236,6 +236,12 @@ def keyboard(key: bytes, x: int, y: int) -> None:
 
         case b"g":
             e.mostrar_grade = not e.mostrar_grade
+
+        case b"G":
+            if e.gridmode_atual == GridMode.QUADRANT:
+                e.gridmode_atual = GridMode.CIRCULAR
+            else:
+                e.gridmode_atual = GridMode.QUADRANT
 
         case b"e":
             e.mostrar_eixos = not e.mostrar_eixos

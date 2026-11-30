@@ -1,7 +1,7 @@
 import time
 
 import constantes as c
-from classes import Color, NameMode, PointInt, ProjectionMode, ViewMode
+from classes import Color, GridMode, NameMode, PointInt, ProjectionMode, ViewMode
 from constantes import AZIMUTE_PADRAO, ELEVACAO_PADRAO, FOV_PADRAO, WIN_BG_COLOR, WIN_FG_COLOR, ZOOM_PADRAO
 from nbody import Orbital, SistemaOrbital
 
@@ -25,6 +25,7 @@ ultimo_fps: float = time.perf_counter()
 projecao_atual = ProjectionMode.PERSPECTIVE
 viewmode_atual = ViewMode.SOLID
 namemode_atual = NameMode.ALL
+gridmode_atual = GridMode.QUADRANT
 
 camera_azimute: float = AZIMUTE_PADRAO
 camera_elevacao: float = ELEVACAO_PADRAO

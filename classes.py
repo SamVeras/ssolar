@@ -8,6 +8,11 @@ from numpy.random import uniform
 # ======================================================== #
 
 
+class GridMode(Enum):
+    QUADRANT = auto()
+    CIRCULAR = auto()
+
+
 class ProjectionMode(Enum):
     ORTHOGRAPHIC = auto()
     PERSPECTIVE = auto()

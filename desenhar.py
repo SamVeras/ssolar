@@ -1,3 +1,5 @@
+import math
+
 import OpenGL.GL as gl
 import OpenGL.GLU as glu
 import OpenGL.GLUT as glut
@@ -5,7 +7,7 @@ import OpenGL.GLUT as glut
 import constantes as c
 import estado as e
 from auxiliares import anos_para_tempo, distancia_2d, magnitude, mundo_para_tela, normalizar, unidades_por_pixel
-from classes import Color, NameMode, Point2D, Point3D, ViewMode
+from classes import Color, GridMode, NameMode, Point2D, Point3D, ViewMode
 from nbody import Orbital
 
 FONTE = glut.GLUT_BITMAP_HELVETICA_12  # pyright: ignore
@@ -136,8 +138,64 @@ def desenhar_eixos(comprimento: float = 1000.0) -> None:
     gl.glDisable(gl.GL_LINE_STIPPLE)
 
 
-# TODO fazer uma grade circular? com quadrantes
 def desenhar_grade(tamanho: float = 1000.0, passo: float = 50.0, cor: Color | None = None) -> None:
+    """Desenha uma grade no plano XY."""
+    if e.gridmode_atual == GridMode.QUADRANT:
+        desenhar_grade_quadrante(tamanho, passo, cor)
+    elif e.gridmode_atual == GridMode.CIRCULAR:
+        desenhar_grade_circular(tamanho, passo, cor)
+
+
+def desenhar_grade_circular(
+    tamanho: float = 1000.0,
+    passo: float = 50.0,
+    cor: Color | None = None,
+    segmentos: int = 64,
+) -> None:
+    """Desenha grade circular no plano XY."""
+    if not e.mostrar_grade:
+        return
+
+    if cor is None:
+        cor = Color(1.0, 1.0, 1.0)
+
+    gl.glColor4f(*cor, 0.1)
+
+    gl.glBegin(gl.GL_LINE_LOOP)
+
+    for raio in range(1, int(tamanho // passo) + 1):
+        r = raio * passo
+
+        for i in range(segmentos):
+            angulo = 2 * math.pi * i / segmentos
+            x = r * math.cos(angulo)
+            y = r * math.sin(angulo)
+            gl.glVertex3f(x, y, 0.0)
+
+        gl.glEnd()
+        gl.glBegin(gl.GL_LINE_LOOP)
+
+    gl.glEnd()
+
+    if e.mostrar_eixos:
+        return
+
+    # Divisão em quadrantes
+    gl.glBegin(gl.GL_LINES)
+
+    for angulo in range(0, 360, 90):
+        rad = math.radians(angulo)
+
+        x = tamanho * math.cos(rad)
+        y = tamanho * math.sin(rad)
+
+        gl.glVertex3f(-x, -y, 0.0)
+        gl.glVertex3f(x, y, 0.0)
+
+    gl.glEnd()
+
+
+def desenhar_grade_quadrante(tamanho: float = 1000.0, passo: float = 50.0, cor: Color | None = None) -> None:
     """Desenha uma grade no plano XY."""
     if not e.mostrar_grade:
         return
