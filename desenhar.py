@@ -7,10 +7,11 @@ import OpenGL.GLUT as glut
 import auxiliares as a
 import constantes as c
 import estado as e
-from classes import Color, GridMode, NameMode, Point2D, Point3D, ViewMode
+from classes import Color, GridMode, NameMode, Point2D, Point3D, Regua, ViewMode
 from nbody import Orbital
 
-FONTE = glut.GLUT_BITMAP_HELVETICA_12  # pyright: ignore
+FONTE_2D = glut.GLUT_BITMAP_HELVETICA_12  # pyright: ignore
+FONTE_3D = glut.GLUT_STROKE_ROMAN  # pyright: ignore
 
 
 def desenhar_interface() -> None:
@@ -69,12 +70,23 @@ def desenhar_interface() -> None:
     gl.glMatrixMode(gl.GL_MODELVIEW)
 
 
-def desenhar_texto(texto: str, x: float, y: float, cor: Color | None = None) -> None:
+def desenhar_texto(texto: str, x: float, y: float, z: float = 0.0, cor: Color | None = None) -> None:
     if cor is not None:
         gl.glColor3f(*cor)
 
-    gl.glRasterPos2f(x, y)
-    glut.glutBitmapString(FONTE, texto.encode("latin-1", errors="replace"))
+    gl.glRasterPos3f(x, y, z)
+    glut.glutBitmapString(FONTE_2D, texto.encode("latin-1", errors="replace"))
+
+
+# def desenhar_texto_3d(texto: str, pos: Point3D, cor: Color | None = None, escala: float = 0.001) -> None:
+#     if cor is not None:
+#         gl.glColor3f(*cor)
+
+#     gl.glPushMatrix()
+#     gl.glTranslatef(*pos)
+#     gl.glScalef(escala, escala, escala)
+#     glut.glutStrokeString(FONTE_3D, texto.encode("latin-1", errors="replace"))
+#     gl.glPopMatrix()
 
 
 def mostrar_informacoes(orbital: Orbital) -> None:
@@ -85,7 +97,7 @@ def mostrar_informacoes(orbital: Orbital) -> None:
 
     desenhar_texto(f"Posição: ({x:.2f}, {y:.2f}, {z:.2f})", 20, 20, cor=e.cor_fg)
     desenhar_texto(
-        f"Velocidade: {a.magnitude(orbital.vel):.3f} UA/ano ({vx:.2f}, {vy:.2f}, {vz:.2f})", 20, 40, e.cor_fg
+        f"Velocidade: {a.magnitude(orbital.vel):.3f} UA/ano ({vx:.2f}, {vy:.2f}, {vz:.2f})", 20, 40, cor=e.cor_fg
     )
     desenhar_texto(f"Massa: {orbital.massa:.3e} MSol", 20, 60, cor=e.cor_fg)
     desenhar_texto(f"Densidade: {orbital.densidade:.3f} kg/m³", 20, 80, cor=e.cor_fg)
@@ -93,9 +105,26 @@ def mostrar_informacoes(orbital: Orbital) -> None:
     desenhar_texto(f"Corpo: {orbital.nome}", 20, 120, cor=e.cor_fg)
 
 
-def desenhar_regua() -> None:
-    # TODO
-    pass
+def desenhar_regua(regua: Regua) -> None:
+    gl.glEnable(gl.GL_LINE_STIPPLE)
+    gl.glLineStipple(1, 0x00AA)
+
+    gl.glBegin(gl.GL_LINES)
+    gl.glColor4f(*c.REGUA_COR, 1.0)
+    gl.glVertex3f(regua.p1.x, regua.p1.y, regua.p1.z)
+    gl.glVertex3f(regua.p2.x, regua.p2.y, regua.p2.z)
+    gl.glEnd()
+
+    gl.glDisable(gl.GL_LINE_STIPPLE)
+
+    gl.glBegin(gl.GL_LINES)
+    gl.glVertex3f(regua.p1.x, regua.p1.y, regua.p1.z - 0.05)
+    gl.glVertex3f(regua.p1.x, regua.p1.y, regua.p1.z + 0.05)
+    gl.glVertex3f(regua.p2.x, regua.p2.y, regua.p2.z - 0.05)
+    gl.glVertex3f(regua.p2.x, regua.p2.y, regua.p2.z + 0.05)
+    gl.glEnd()
+
+    desenhar_texto(f"{regua.comprimento:.2f} UA", *(regua.p1 + regua.p2) * 0.5, cor=c.REGUA_COR)
 
 
 def desenhar_eixos(comprimento: float = 1000.0) -> None:
@@ -328,14 +357,14 @@ def desenhar_nome(orbital: Orbital, pos: Point2D | None) -> None:
         return
 
     texto = orbital.nome.encode("latin-1", errors="replace")
-    largura = sum(glut.glutBitmapWidth(FONTE, ch) for ch in texto)
+    largura = sum(glut.glutBitmapWidth(FONTE_2D, ch) for ch in texto)
     offset = 20  # Ajuste para posicionar o texto acima
     altura = glut.glutGet(glut.GLUT_WINDOW_HEIGHT)
 
     gl.glColor3f(*e.cor_fg)
     gl.glRasterPos2f(pos.x, altura - pos.y)
     gl.glBitmap(0, 0, 0, 0, -largura / 2, offset, None)  # centralizar
-    glut.glutBitmapString(FONTE, texto)
+    glut.glutBitmapString(FONTE_2D, texto)
 
 
 def desenhar_velocidade(orbital: Orbital) -> None:

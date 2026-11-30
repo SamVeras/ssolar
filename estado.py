@@ -1,7 +1,7 @@
 import time
 
 import constantes as c
-from classes import Color, GridMode, NameMode, PointInt, ProjectionMode, ViewMode
+from classes import Color, GridMode, NameMode, Point3D, PointInt, ProjectionMode, Regua, ViewMode
 from constantes import AZIMUTE_PADRAO, ELEVACAO_PADRAO, FOV_PADRAO, WIN_BG_COLOR, WIN_FG_COLOR, ZOOM_PADRAO
 from nbody import Orbital, SistemaOrbital
 
@@ -52,4 +52,5 @@ cor_fg: Color = WIN_FG_COLOR
 cor_bg: Color = WIN_BG_COLOR
 
 corpo_selecionado: Orbital | None = None
-# regua: list[Point3D] = []
+regua: Regua | None = None
+regua_ponto: Point3D | None = None  # variável para armazenar o ponto inicial da régua

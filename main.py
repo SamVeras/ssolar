@@ -10,7 +10,7 @@ import constantes as c
 import desenhar as d
 import estado as e
 import fisica
-from classes import GridMode, NameMode, Point2D, Point3D, PointInt, ProjectionMode, ViewMode
+from classes import GridMode, NameMode, Point2D, Point3D, PointInt, ProjectionMode, Regua, ViewMode
 from nbody import Orbital
 from sistema_solar import criar_corpos
 
@@ -158,7 +158,8 @@ def display() -> None:
 
     calcular_fps()
 
-    # d.desenhar_regua()
+    if e.regua:
+        d.desenhar_regua(e.regua)
 
     d.desenhar_interface()
 
@@ -300,7 +301,14 @@ def mouse(button: int, state: int, x: int, y: int) -> None:
     if button == glut.GLUT_RIGHT_BUTTON and state == glut.GLUT_DOWN:
         pos = a.tela_para_mundo(x, y)
         if pos is not None:
-            print(f"Posição do mouse no mundo 3D: {pos}")
+            if e.regua_ponto is None:
+                e.regua_ponto = pos
+            elif a.distancia_3d(e.regua_ponto, pos) < 0.01:
+                e.regua = None
+                e.regua_ponto = None
+            else:
+                e.regua = Regua(p1=e.regua_ponto, p2=pos)
+                e.regua_ponto = None
 
 
 def mouse_move(x: int, y: int) -> None:

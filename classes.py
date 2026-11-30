@@ -98,3 +98,19 @@ class Point3D:
         return type(self)(-self.x, -self.y, -self.z)
 
     __rmul__ = __mul__
+
+
+@dataclass
+class Regua:
+    """Representa uma régua no espaço 3D, definida por dois pontos."""
+
+    p1: Point3D
+    p2: Point3D
+    comprimento: float | None = None  # Calculado dinamicamente
+
+    def __post_init__(self):
+        """Calcula o comprimento da régua após a inicialização."""
+        dx = self.p2.x - self.p1.x
+        dy = self.p2.y - self.p1.y
+        dz = self.p2.z - self.p1.z
+        object.__setattr__(self, "comprimento", (dx**2 + dy**2 + dz**2) ** 0.5)

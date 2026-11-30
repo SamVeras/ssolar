@@ -11,6 +11,7 @@ TAMANHO_GRADE_EIXOS: float = 100.0
 ESCALA_ESPACIAL: float = 100.0  # Fator para ajustar distancias e tamanhos para visualização
 FPS_UPDATE_RATE: int = 6  # Quantas vezes por segundo o FPS é atualizado na tela
 RAIO_MIN_PIXELS: float = 3.0  # Raio mínimo de um corpo em pixels (para não sumir na tela)
+MAX_REGUAS: int = 5  # Número máximo de réguas desenhadas na tela, adicionar mais remove a mais antiga
 
 TIMER: int = 8  # ms entre quadros (independente de DT)
 ORCAMENTO_SIMULACAO: float = 0.010  # máx. de segundos reais gastos em passos de física por chamada do timer
@@ -41,6 +42,7 @@ WIN_FG_COLOR: Color = Color(1 - 0.05, 1 - 0.05, 1 - 0.03)
 EIXO_X_COR: Color = Color(1.0, 0.0, 0.0)
 EIXO_Y_COR: Color = Color(0.0, 1.0, 0.0)
 EIXO_Z_COR: Color = Color(0.0, 0.0, 1.0)
+REGUA_COR: Color = Color(1.0, 0.75, 0.0)
 
 VEL_COR: Color = Color(0.0, 1.0, 1.0)  # Cor do vetor de velocidade
 ATRACAO_COR: Color = Color(1.0, 1.0, 0.0)  # Cor do vetor de atração
