@@ -61,9 +61,31 @@ def mundo_para_tela(pos: Point3D) -> Point2D | None:
     return Point2D(x, vp[3] - y)  # inverte o eixo Y para coordenadas de tela
 
 
-def tela_para_mundo(x: int, y: int, z: float) -> Point3D | None:
-    # TODO
-    pass
+def tela_para_mundo(x: int, y: int) -> Point3D | None:
+    """Converte coordenadas da tela 2D para coordenadas do mundo 3D no plano XY (z=0)."""
+    mm = gl.glGetDoublev(gl.GL_MODELVIEW_MATRIX)
+    pm = gl.glGetDoublev(gl.GL_PROJECTION_MATRIX)
+    vp = gl.glGetIntegerv(gl.GL_VIEWPORT)
+
+    y = vp[3] - y  # inverte o eixo Y para coordenadas OpenGL
+
+    perto = glu.gluUnProject(x, y, 0.0, mm, pm, vp)  # desprojetar 2 pontos para formar um raio
+    longe = glu.gluUnProject(x, y, 1.0, mm, pm, vp)
+
+    # direção do raio
+    dx = longe[0] - perto[0]
+    dy = longe[1] - perto[1]
+    dz = longe[2] - perto[2]
+
+    if dz == 0:
+        return None  # o raio é paralelo ao plano XY, não podemos determinar uma posição única
+
+    t = -perto[2] / dz  # encontrar o ponto onde z = 0 (intersecção plano XY)
+
+    if t < 0:
+        return None  # o ponto de intersecção está atrás da câmera
+
+    return Point3D(perto[0] + t * dx, perto[1] + t * dy, 0.0)
 
 
 def clamp(n: float, smallest: float, largest: float) -> float:

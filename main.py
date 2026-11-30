@@ -298,7 +298,9 @@ def mouse(button: int, state: int, x: int, y: int) -> None:
             e.mouse_arrastado = False
 
     if button == glut.GLUT_RIGHT_BUTTON and state == glut.GLUT_DOWN:
-        pass
+        pos = a.tela_para_mundo(x, y)
+        if pos is not None:
+            print(f"Posição do mouse no mundo 3D: {pos}")
 
 
 def mouse_move(x: int, y: int) -> None:
