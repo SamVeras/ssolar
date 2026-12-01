@@ -208,6 +208,7 @@ def keyboard(key: bytes, x: int, y: int) -> None:
                 e.projecao_atual = ProjectionMode.PERSPECTIVE
             else:
                 e.projecao_atual = ProjectionMode.ORTHOGRAPHIC
+            print(e.projecao_atual)
 
         case b"v":
             # Muda modo de visualização de sólidos
@@ -217,6 +218,7 @@ def keyboard(key: bytes, x: int, y: int) -> None:
                 e.viewmode_atual = ViewMode.SOLID_WIRE
             else:
                 e.viewmode_atual = ViewMode.WIRE
+            print(e.viewmode_atual)
 
         case b" ":
             e.pausado = not e.pausado
@@ -241,10 +243,13 @@ def keyboard(key: bytes, x: int, y: int) -> None:
             e.mostrar_grade = not e.mostrar_grade
 
         case b"G":
-            if e.gridmode_atual == GridMode.QUADRANT:
+            if e.gridmode_atual == GridMode.SIMPLE:
+                e.gridmode_atual = GridMode.QUADRANT
+            elif e.gridmode_atual == GridMode.QUADRANT:
                 e.gridmode_atual = GridMode.CIRCULAR
             else:
-                e.gridmode_atual = GridMode.QUADRANT
+                e.gridmode_atual = GridMode.SIMPLE
+            print(e.gridmode_atual)
 
         case b"e":
             e.mostrar_eixos = not e.mostrar_eixos
@@ -262,6 +267,7 @@ def keyboard(key: bytes, x: int, y: int) -> None:
                 e.sizemode_atual = SizeMode.REAL
             else:
                 raise ValueError(f"Modo de tamanho desconhecido: {e.sizemode_atual}")
+            print(e.sizemode_atual)
 
         case b"n":
             if e.namemode_atual == NameMode.MAJOR:

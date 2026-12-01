@@ -14,6 +14,7 @@ class SizeMode(Enum):
 
 
 class GridMode(Enum):
+    SIMPLE = auto()
     QUADRANT = auto()
     CIRCULAR = auto()
 

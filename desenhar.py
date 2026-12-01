@@ -180,6 +180,44 @@ def desenhar_grade(tamanho: float = 1000.0, passo: float = 50.0, cor: Color | No
         desenhar_grade_quadrante(tamanho, passo, cor)
     elif e.gridmode_atual == GridMode.CIRCULAR:
         desenhar_grade_circular(tamanho, passo, cor)
+    elif e.gridmode_atual == GridMode.SIMPLE:
+        desenhar_grade_simples(tamanho, cor)
+
+
+def desenhar_grade_simples(tamanho: float = 1000.0, cor: Color | None = None) -> None:
+    """Desenha uma grade simples no plano XY."""
+    if not e.mostrar_grade:
+        return
+
+    if cor is None:
+        cor = Color(1.0, 1.0, 1.0)
+
+    gl.glColor4f(*cor, 0.1)
+
+    gl.glBegin(gl.GL_LINES)
+
+    # Eixo X
+    gl.glVertex3f(-tamanho, 0.0, 0.0)
+    gl.glVertex3f(tamanho, 0.0, 0.0)
+
+    # Eixo Y
+    gl.glVertex3f(0.0, -tamanho, 0.0)
+    gl.glVertex3f(0.0, tamanho, 0.0)
+
+    # Limites
+    gl.glVertex3f(-tamanho, -tamanho, 0.0)
+    gl.glVertex3f(tamanho, -tamanho, 0.0)
+
+    gl.glVertex3f(tamanho, tamanho, 0.0)
+    gl.glVertex3f(-tamanho, tamanho, 0.0)
+
+    gl.glVertex3f(-tamanho, -tamanho, 0.0)
+    gl.glVertex3f(-tamanho, tamanho, 0.0)
+
+    gl.glVertex3f(tamanho, -tamanho, 0.0)
+    gl.glVertex3f(tamanho, tamanho, 0.0)
+
+    gl.glEnd()
 
 
 def desenhar_grade_circular(
@@ -267,7 +305,7 @@ def desenhar_grade_quadrante(tamanho: float = 1000.0, passo: float = 50.0, cor: 
 
 def desenhar_guia(orbital: Orbital) -> None:
     """Desenha a projeção do corpo no plano XY e suas guias até os eixos."""
-    if not e.mostrar_eixos or not e.mostrar_guia:
+    if not e.mostrar_guia:
         return
 
     x, y, z = orbital.pos
