@@ -26,8 +26,8 @@ class ProjectionMode(Enum):
 
 
 class ViewMode(Enum):
-    WIRE = auto()
     SOLID = auto()
+    WIRE = auto()
     SOLID_WIRE = auto()
 
 

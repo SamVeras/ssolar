@@ -1,3 +1,4 @@
+import logging
 import math
 import time
 
@@ -26,10 +27,10 @@ from classes import (
 from nbody import Orbital
 from sistema_solar_jpl import criar_corpos
 
-# TODO importante: consertar questão de escala para poder representar corpos com massas, densidades e distâncias realistas
 # TODO adicionar algum tipo de painel de interface? para mudar as opções todas
 # TODO adicionar um display de comandos (F1) para mostrar os comandos e atalhos do programa
-# TODO adicionar logging?
+
+log = logging.getLogger(__name__)
 
 # ======================================================== #
 #                          FUNÇÕES                         #
@@ -60,6 +61,7 @@ def registrar_callbacks() -> None:
     glut.glutMotionFunc(mouse_move)
     glut.glutPassiveMotionFunc(mouse_passive)
     glut.glutMouseWheelFunc(mouse_wheel)
+    glut.glutSpecialFunc(special_keyboard)
 
 
 def posicionar_camera() -> None:
@@ -77,7 +79,6 @@ def posicionar_camera() -> None:
 
 def atualizar_tela() -> None:
     """Atualiza a tela chamando a função de display."""
-    # glut.glutPostRedisplay()
     reshape(glut.glutGet(glut.GLUT_WINDOW_WIDTH), glut.glutGet(glut.GLUT_WINDOW_HEIGHT))
 
 
@@ -209,34 +210,35 @@ def reshape(width: int, height: int) -> None:
     gl.glLoadIdentity()
 
 
+AJUDA: list[str] = [
+    "Teclas de atalho:",
+    # TODO
+]
+
+
 def keyboard(key: bytes, x: int, y: int) -> None:
     match key:
         case b"\x1b" | b"q":  # esc
             glut.glutLeaveMainLoop()
+            log.info("Saindo da aplicação.")
 
         case b"p":
             # Muda entre projeçç~ao ortográfica e perspectiva
-            if e.projecao_atual == ProjectionMode.ORTHOGRAPHIC:
-                e.projecao_atual = ProjectionMode.PERSPECTIVE
-            else:
-                e.projecao_atual = ProjectionMode.ORTHOGRAPHIC
-            print(e.projecao_atual)
+            e.projecao_atual = ProjectionMode(e.projecao_atual.value % len(ProjectionMode) + 1)
+            log.info(f"Projeção mudada: {e.projecao_atual.name}")
 
         case b"v":
             # Muda modo de visualização de sólidos
-            if e.viewmode_atual == ViewMode.WIRE:
-                e.viewmode_atual = ViewMode.SOLID
-            elif e.viewmode_atual == ViewMode.SOLID:
-                e.viewmode_atual = ViewMode.SOLID_WIRE
-            else:
-                e.viewmode_atual = ViewMode.WIRE
-            print(e.viewmode_atual)
+            e.viewmode_atual = ViewMode(e.viewmode_atual.value % len(ViewMode) + 1)
+            log.info(f"Modo de visualização mudado: {e.viewmode_atual.name}")
 
         case b" ":
             e.pausado = not e.pausado
+            log.info(f"Simulação {'pausada' if e.pausado else 'despausada'}.")
 
         case _ if key in c.VELOCIDADES:
             e.velocidade_tecla = key
+            log.info(f"Velocidade mudada: {c.VELOCIDADES[key][0]}")
 
         case b"r":
             e.camera_azimute = c.AZIMUTE_PADRAO
@@ -244,35 +246,38 @@ def keyboard(key: bytes, x: int, y: int) -> None:
             e.camera_distancia = c.ZOOM_PADRAO
             e.camera_fov = c.FOV_PADRAO
             e.corpo_foco = None
+            log.info("Câmera, zoom e FOV resetados.")
 
         case b"f":
             if e.corpo_selecionado is not None and e.corpo_selecionado is not e.corpo_foco:
                 e.corpo_foco = e.corpo_selecionado
+                log.info(f"Corpo de foco mudado: {e.corpo_foco.nome}")
             else:
                 e.corpo_foco = None
+                log.info("Corpo de foco removido.")
 
         case b"g":
             e.gridmode_atual = GridMode(e.gridmode_atual.value % len(GridMode) + 1)
-            print(e.gridmode_atual)
+            log.info(f"Modo de grade mudado: {e.gridmode_atual.name}")
 
         case b"e":
             e.axismode_atual = AxisMode(e.axismode_atual.value % len(AxisMode) + 1)
-            print(e.axismode_atual)
+            log.info(f"Modo de eixo mudado: {e.axismode_atual.name}")
 
         case b"h":
             e.guidemode_atual = GuideMode(e.guidemode_atual.value % len(GuideMode) + 1)
-            print(e.guidemode_atual)
+            log.info(f"Modo de guia mudado: {e.guidemode_atual.name}")
 
         case b"t":
             e.mostrar_trajetoria = not e.mostrar_trajetoria
 
         case b"s":
             e.sizemode_atual = SizeMode(e.sizemode_atual.value % len(SizeMode) + 1)
-            print(e.sizemode_atual)
+            log.info(f"Modo de tamanho mudado: {e.sizemode_atual.name}")
 
         case b"n":
             e.namemode_atual = NameMode(e.namemode_atual.value % len(NameMode) + 1)
-            print(e.namemode_atual)
+            log.info(f"Modo de nome mudado: {e.namemode_atual.name}")
 
         case b"z":
             e.mostrar_atracao = not e.mostrar_atracao
@@ -298,8 +303,26 @@ def keyboard(key: bytes, x: int, y: int) -> None:
                 idx = (idx + 1) % len(e.sistema.corpos)
                 e.corpo_selecionado = e.sistema.corpos[idx]
 
+            if e.corpo_selecionado is None:
+                log.warning("Nenhum corpo selecionado com Tab. Nenhum corpo no sistema?")
+                return
+
+            log.info(f"Corpo selecionado: {e.corpo_selecionado.nome}")
+
         case _:
-            print(f"Tecla não mapeada: {key}")
+            log.warning(f"Tecla não mapeada: {key}")
+
+    atualizar_tela()
+
+
+def special_keyboard(key: int, x: int, y: int) -> None:
+    match key:
+        case glut.GLUT_KEY_F1:
+            for i, linha in enumerate(AJUDA):
+                log.info(linha)
+
+        case _:
+            log.warning(f"Tecla especial não mapeada: {key}")
 
     atualizar_tela()
 
@@ -384,6 +407,12 @@ def mouse_wheel(button: int, dir: int, x: int, y: int) -> None:
 
 def main() -> None:
     """Função principal do programa."""
+    logging.basicConfig(
+        level=logging.DEBUG,
+        format="%(asctime)s [%(levelname)s] %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+    )
+
     if inicializar_janela() < 1:
         raise RuntimeError("Erro ao criar a janela do OpenGL.")
 
