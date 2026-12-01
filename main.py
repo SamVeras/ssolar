@@ -290,6 +290,14 @@ def keyboard(key: bytes, x: int, y: int) -> None:
         case b"i":
             e.mostrar_interface = not e.mostrar_interface
 
+        case b"\t":  # tab
+            if e.corpo_selecionado is None:
+                e.corpo_selecionado = e.sistema.corpos[0] if e.sistema.corpos else None
+            else:
+                idx = e.sistema.corpos.index(e.corpo_selecionado)
+                idx = (idx + 1) % len(e.sistema.corpos)
+                e.corpo_selecionado = e.sistema.corpos[idx]
+
         case _:
             print(f"Tecla não mapeada: {key}")
 
