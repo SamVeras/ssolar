@@ -22,6 +22,9 @@ def criar_corpos() -> list[Orbital]:
 
     corpos.extend([criar_corpo(n, d) for n, d in ESTRELAS.items()])
     corpos.extend([criar_corpo(n, d) for n, d in PLANETAS.items()])
+    corpos.extend([criar_corpo(n, d) for n, d in PLANETAS_ANAOS.items()])
+    corpos.extend([criar_corpo(n, d) for n, d in COMETAS.items()])
+    corpos.extend([criar_corpo(n, d) for n, d in SONDAS.items()])
     corpos.extend([criar_corpo(n, d, l=True) for n, d in LUAS.items()])
 
     return corpos
@@ -30,6 +33,7 @@ def criar_corpos() -> list[Orbital]:
 # Dados:
 # https://ssd.jpl.nasa.gov/planets/phys_par.html para massa, densidade e raio
 # https://ssd.jpl.nasa.gov/horizons/app.html para posição e velocidade
+# https://en.wikipedia.org/wiki/List_of_Solar_System_objects_by_size se não achar nas outras fontes
 
 # Unidade    | Projeto | JPL
 # Massa      | M_Solar | x10^24 kg
@@ -149,23 +153,302 @@ PLANETAS: dict[str, dict] = {
     },
 }
 
-
-# https://ssd.jpl.nasa.gov/sats/phys_par/
-# https://en.wikipedia.org/wiki/List_of_Solar_System_objects_by_size
-# https://en.wikipedia.org/wiki/List_of_natural_satellites
-# Períodos orbitais vem da JPL observer table, convertido de dias para anos
-
-LUAS: dict[str, dict] = {
-    "Lua": {
-        "massa": 0.07346,
-        "densidade": 3.344,
-        "raio": 1737.4,
-        "periodo": 0.07480241478,
-        "posição": (3.604512470016122e-01, 9.181096440812644e-01, -1.039685802420975e-04),
-        "velocidade": (-1.655520644116056e-02, 5.740258022513546e-03, -5.194594098381067e-05),
-    }
+PLANETAS_ANAOS: dict[str, dict] = {  # TODO
+    "Plutão": {
+        "massa": 1.307 * 1e-2,  # e22kg -> e24kg
+        "densidade": 1.86,
+        "raio": 1188.3,
+        "periodo": 249.58932,
+        "posição": (2.012747819980860e01, -2.930498119824094e01, -2.685546183208176e00),
+        "velocidade": (2.677330285611971e-03, 1.068611246419744e-03, -9.022657772478825e-04),
+    },
+    "Ceres": {  # https://en.wikipedia.org/wiki/Ceres_(dwarf_planet)
+        "massa": 0.938392 * 1e-3,  # e21kg -> e24kg
+        "densidade": 2.1616,
+        "raio": 469.72,
+        "periodo": 1680 / 365.25,
+        "posição": (-3.618113877249336e-01, 2.599539968245914e00, 1.489422581864599e-01),
+        "velocidade": (-1.047118522462382e-02, -2.251357768518422e-03, 1.857535828310896e-03),
+    },
+    # "Éris": {
+    #     "massa": 0.0,
+    #     "densidade": 0.0,
+    #     "raio": 0.0,
+    #     "periodo": 0.0,
+    #     "posição": (0.0, 0.0, 0.0),
+    #     "velocidade": (0.0, 0.0, 0.0),
+    # },
+    # "Makemake": {
+    #     "massa": 0.0,
+    #     "densidade": 0.0,
+    #     "raio": 0.0,
+    #     "periodo": 0.0,
+    #     "posição": (0.0, 0.0, 0.0),
+    #     "velocidade": (0.0, 0.0, 0.0),
+    # },
+    # "Haumea": {
+    #     "massa": 0.0,
+    #     "densidade": 0.0,
+    #     "raio": 0.0,
+    #     "periodo": 0.0,
+    #     "posição": (0.0, 0.0, 0.0),
+    #     "velocidade": (0.0, 0.0, 0.0),
+    # },
 }
 
+# Massa, densidade e raio vêm da JPL, período vem da JPL observer table, posição e velocidade vem do JPL Horizons
+# Períodos orbitais são convertido de dias para anos diretamente no dicionário
+# As massas vêm em múltiplos de 10 diferentes, então corrigimos para a mesma unidade (x10^24 kg) no dicionário
+
+# Onde não tiver os dados, vêm de https://ssd.jpl.nasa.gov/sats/phys_par/
+
+# Vou incluir a Lua, as luas de Marte, Fobos e Deimos.
+LUAS: dict[str, dict] = {
+    "Luna": {
+        "massa": 7.349 * 1e-2,  # e22kg -> e24kg
+        "densidade": 3.344,
+        "raio": 1737.4,
+        "periodo": 27.321582 / 365.25,
+        "posição": (3.604512470016122e-01, 9.181096440812644e-01, -1.039685802420975e-04),
+        "velocidade": (-1.655520644116056e-02, 5.740258022513546e-03, -5.194594098381067e-05),
+    },
+    # Marte
+    "Fobos": {
+        "massa": 1.08e-4 * 1e-4,  # e16kg -> e24kg
+        "densidade": 1.90,
+        "raio": 11.4,
+        "periodo": 0.319 / 365.25,
+        "posição": (-6.717830742167455e-01, 1.477439221553063e00, 4.740878763945505e-02),
+        "velocidade": (-1.233707940571968e-02, -3.363747473148383e-03, 3.312705679174186e-04),
+    },
+    "Deimos": {
+        "massa": 1.80e-5 * 1e-4,  # e15kg -> e24kg
+        "densidade": 1.76,
+        "raio": 6.0,
+        "periodo": 1.263 / 365.25,
+        "posição": (-6.718536785160919e-01, 1.477275038088216e00, 4.743137703981253e-02),
+        "velocidade": (-1.149949535709397e-02, -4.665044960509299e-03, -1.153029906376569e-04),
+    },
+    # Como Júpiter e Saturno têm muitas luas, iremos adicionar apenas algumas das mais conhecidas ou massivas.
+    # Júpiter
+    "Ganimedes": {
+        "massa": 148.148 * 1e-3,  # e21kg -> e24kg
+        "densidade": 1.942,
+        "raio": 2631.2,
+        "periodo": 7.155 / 365.25,
+        "posição": (-3.834461824909980e00, 3.695982732577201e00, 7.003546643199933e-02),
+        "velocidade": (-7.345359671263959e-04, -9.347294766627566e-03, 4.468432514172274e-05),
+    },
+    "Calisto": {
+        "massa": 107.594 * 1e-3,  # e21kg -> e24kg
+        "densidade": 1.834,
+        "raio": 2410.3,
+        "periodo": 16.691 / 365.25,
+        "posição": (-3.830553883401180e00, 3.713744713690168e00, 7.068633877498358e-02),
+        "velocidade": (-1.006609546684363e-02, -5.410871619942691e-03, 6.646829749196397e-05),
+    },
+    "Io": {
+        "massa": 89.296 * 1e-3,  # e21kg -> e24kg
+        "densidade": 3.528,
+        "raio": 1821.49,
+        "periodo": 1.77 / 365.25,
+        "posição": (-3.830254640917647e00, 3.698481386040589e00, 7.019826675759175e-02),
+        "velocidade": (4.397015926026778e-03, -7.450113242298599e-03, 1.944387503718673e-04),
+    },
+    # "Europa": {
+    #     "massa": 0.0,
+    #     "densidade": 0.0,
+    #     "raio": 0.0,
+    #     "periodo": 0.0,
+    #     "posição": (0.0, 0.0, 0.0),
+    #     "velocidade": (0.0, 0.0, 0.0),
+    # },
+    # "Amalteia": {
+    #     "massa": 0.0,
+    #     "densidade": 0.0,
+    #     "raio": 0.0,
+    #     "periodo": 0.0,
+    #     "posição": (0.0, 0.0, 0.0),
+    #     "velocidade": (0.0, 0.0, 0.0),
+    # },
+    # "Tebe": {
+    #     "massa": 0.0,
+    #     "densidade": 0.0,
+    #     "raio": 0.0,
+    #     "periodo": 0.0,
+    #     "posição": (0.0, 0.0, 0.0),
+    #     "velocidade": (0.0, 0.0, 0.0),
+    # },
+    # Saturno
+    "Titã": {
+        "massa": 13455.3 * 1e-5,  # e19kg -> e24kg
+        "densidade": 1.880,
+        "raio": 2575.5,
+        "periodo": 15.945421 / 365.25,
+        "posição": (9.176484820174579e00, 2.094057504312227e00, -3.997098909498193e-01),
+        "velocidade": (5.377342665957833e-04, 7.602010038520794e-03, -1.363820897351436e-03),
+    },
+    "Reia": {
+        "massa": 230.9 * 1e-5,  # e19kg -> e24kg
+        "densidade": 1.233,
+        "raio": 764.5,
+        "periodo": 4.518 / 365.25,
+        "posição": (9.167591167036552e00, 2.097159783752098e00, -4.004166042843785e-01),
+        "velocidade": (1.313468426200862e-03, 1.810348579682248e-03, 1.612439744938087e-03),
+    },
+    "Jápeto": {
+        "massa": 180.59 * 1e-5,  # e19kg -> e24kg
+        "densidade": 1.088,
+        "raio": 734.5,
+        "periodo": 79.33 / 365.25,
+        "posição": (9.146713038658701e00, 2.096117316078473e00, -3.961950766730825e-01),
+        "velocidade": (-1.270381228552465e-03, 3.648183307996847e-03, 3.185803352783004e-04),
+    },
+    # "Dione": {
+    #     "massa": 0.0,
+    #     "densidade": 0.0,
+    #     "raio": 0.0,
+    #     "periodo": 0.0,
+    #     "posição": (0.0, 0.0, 0.0),
+    #     "velocidade": (0.0, 0.0, 0.0),
+    # },
+    # "Tétis": {
+    #     "massa": 0.0,
+    #     "densidade": 0.0,
+    #     "raio": 0.0,
+    #     "periodo": 0.0,
+    #     "posição": (0.0, 0.0, 0.0),
+    #     "velocidade": (0.0, 0.0, 0.0),
+    # },
+    # "Encélado": {
+    #     "massa": 0.0,
+    #     "densidade": 0.0,
+    #     "raio": 0.0,
+    #     "periodo": 0.0,
+    #     "posição": (0.0, 0.0, 0.0),
+    #     "velocidade": (0.0, 0.0, 0.0),
+    # },
+    # "Mimas": {
+    #     "massa": 0.0,
+    #     "densidade": 0.0,
+    #     "raio": 0.0,
+    #     "periodo": 0.0,
+    #     "posição": (0.0, 0.0, 0.0),
+    #     "velocidade": (0.0, 0.0, 0.0),
+    # },
+    # "Hipérion": {
+    #     "massa": 0.0,
+    #     "densidade": 0.0,
+    #     "raio": 0.0,
+    #     "periodo": 0.0,
+    #     "posição": (0.0, 0.0, 0.0),
+    #     "velocidade": (0.0, 0.0, 0.0),
+    # },
+    # Urano
+    "Titânia": {
+        "massa": 3.338 * 1e-3,  # e21kg -> e24kg
+        "densidade": 1.65,
+        "raio": 788.9,
+        "periodo": 8.706 / 365.25,
+        "posição": (8.712098913876934e00, 1.736658807616582e01, -4.939844679821131e-02),
+        "velocidade": (-4.134998723212476e-03, 1.982404441606273e-03, 2.031834110594434e-03),
+    },
+    "Oberon": {
+        "massa": 3.209 * 1e-3,  # e21kg -> e24kg
+        "densidade": 1.66,
+        "raio": 761.4,
+        "periodo": 13.463 / 365.25,
+        "posição": (8.712466249339609e00, 1.736705033834728e01, -4.554385276922195e-02),
+        "velocidade": (-2.155070767642765e-03, 1.438854101077990e-03, 1.211598935533172e-03),
+    },
+    "Umbriel": {
+        "massa": 1.280 * 1e-3,  # e21kg -> e24kg
+        "densidade": 1.52,
+        "raio": 584.7,
+        "periodo": 4.144 / 365.25,
+        "posição": (8.714179868974901e00, 1.736602693358286e01, -5.015667507365460e-02),
+        "velocidade": (-5.982472326066299e-03, 2.236931768901440e-03, 9.875860599999082e-04),
+    },
+    # "Ariel": {
+    #     "massa": 0.0,
+    #     "densidade": 0.0,
+    #     "raio": 0.0,
+    #     "periodo": 0.0,
+    #     "posição": (0.0, 0.0, 0.0),
+    #     "velocidade": (0.0, 0.0, 0.0),
+    # },
+    # "Miranda": {
+    #     "massa": 0.0,
+    #     "densidade": 0.0,
+    #     "raio": 0.0,
+    #     "periodo": 0.0,
+    #     "posição": (0.0, 0.0, 0.0),
+    #     "velocidade": (0.0, 0.0, 0.0),
+    # },
+    # Netuno
+    "Tritão": {
+        "massa": 21.39 * 1e-3,  # e21kg -> e24kg
+        "densidade": 2.065,
+        "raio": 1352.6,
+        "periodo": 5.876994 / 365.25,
+        "posição": (2.982498703691688e01, 1.570593627853509e00, -7.200528065617146e-01),
+        "velocidade": (-1.591389559650407e-03, 3.997983172940009e-03, 1.874823259404618e-03),
+    },
+    "Proteu": {
+        "massa": 2.325 * 1e-5,  # e19kg -> e24kg (média aritmética da massa estimada [1.55e19kg e 3.10e19kg])
+        "densidade": 1.03,
+        "raio": 208,
+        "periodo": 1.122315 / 365.25,
+        "posição": (2.982721149353016e01, 1.572238470459867e00, -7.200677638973889e-01),
+        "velocidade": (1.094766475989591e-03, 7.248807844387543e-03, 9.038406897117300e-04),
+    },
+    "Nereida": {
+        "massa": 35.7 * 1e-6,  # e18kg -> e24kg
+        "densidade": 1.73,  # Valor estimado com raio e massa, não tem no JPL
+        "raio": 170,
+        "periodo": 360.1403 / 365.25,
+        "posição": (2.980795428612950e01, 1.597240004651180e00, -7.191292744081677e-01),
+        "velocidade": (-2.647682759451614e-04, 2.401738717265027e-03, -1.149018692454835e-04),
+    },
+    # "Larissa": {
+    #     "massa": 0.0,
+    #     "densidade": 0.0,
+    #     "raio": 0.0,
+    #     "periodo": 0.0,
+    #     "posição": (0.0, 0.0, 0.0),
+    #     "velocidade": (0.0, 0.0, 0.0),
+    # },
+    # "Galateia": {
+    #     "massa": 0.0,
+    #     "densidade": 0.0,
+    #     "raio": 0.0,
+    #     "periodo": 0.0,
+    #     "posição": (0.0, 0.0, 0.0),
+    #     "velocidade": (0.0, 0.0, 0.0),
+    # },
+}
+
+COMETAS: dict[str, dict] = {  # TODO
+    "Halley": {
+        "massa": 2.2 * 1e-10,  # e14kg -> e24kg https://en.wikipedia.org/wiki/Halley%27s_Comet
+        "densidade": 0.55,  # wikipedia também
+        "raio": 5.5,
+        "periodo": 75.9152528074041,
+        "posição": (-1.932215296528307e01, 2.747533120126727e01, -9.845831634720570e00),
+        "velocidade": (5.561534360869895e-04, 1.075396450456389e-04, 1.357662667663401e-04),
+    },
+}
+
+SONDAS: dict[str, dict] = {  # TODO
+    "Voyager 1": {
+        "massa": 721.9 * 1e-24,  # kg -> e24kg https://en.wikipedia.org/wiki/Voyager_1
+        "densidade": 1.0,  # valor aproximado para representação visual
+        "raio": 0.56,  # raio esférico equivalente
+        "periodo": 50.0,  # valor fictício para manter a trajetória visível por bastante tempo
+        "posição": (-3.223593702310762e01, -1.373041376757086e02, 9.934161073231640e01),
+        "velocidade": (-1.195095238040139e-03, -7.861238807062309e-03, 5.678083775912686e-03),
+    },
+}
 CORES: dict[str, Color] = {
     "Sol": Color(1.0, 0.9, 0.47),
     "Mercúrio": Color(0.63, 0.61, 0.59),
