@@ -59,7 +59,7 @@ def posicionar_camera() -> None:
     y = e.camera_distancia * math.cos(el) * math.sin(az)  # y = distancia * cos(elevacao) * sin(azimute)
     z = e.camera_distancia * math.sin(el)  # z = distancia * sin(elevacao)
 
-    alvo = Point3D(0.0, 0.0, 0.0) if e.corpo_foco is None else e.corpo_foco.pos * c.ESCALA_ESPACIAL
+    alvo = Point3D() if e.corpo_foco is None else e.corpo_foco.pos * c.ESCALA_ESPACIAL
     glu.gluLookAt(alvo.x + x, alvo.y + y, alvo.z + z, alvo.x, alvo.y, alvo.z, 0.0, 0.0, 1.0)
 
 
@@ -93,7 +93,7 @@ def selecionar_orbital(mouse_x: int, mouse_y: int) -> None:
 
         distancia = a.distancia_2d(Point2D(mouse_x, mouse_y), pos_tela)
 
-        borda = a.mundo_para_tela(corpo.pos + Point3D(0.0, 0.0, corpo.raio))
+        borda = a.mundo_para_tela(corpo.pos + Point3D(z=corpo.raio))
         if not borda:
             continue
         raio_2d = a.distancia_2d(pos_tela, borda)

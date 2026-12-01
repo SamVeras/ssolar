@@ -102,7 +102,7 @@ def normalizar(v: Point3D) -> Point3D:
     """Normaliza um vetor 3D, retornando um vetor unitário na mesma direção."""
     mag = magnitude(v)
     if mag == 0:
-        return Point3D(0.0, 0.0, 0.0)
+        return Point3D()
     return Point3D(v.x / mag, v.y / mag, v.z / mag)
 
 

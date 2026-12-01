@@ -49,14 +49,14 @@ class Color(NamedTuple):
 
 @dataclass(frozen=True)
 class PointInt:
-    x: int
-    y: int
+    x: int = 0
+    y: int = 0
 
 
 @dataclass(frozen=True)
 class Point2D:
-    x: float
-    y: float
+    x: float = 0.0
+    y: float = 0.0
 
     def __iter__(self) -> Iterator[float]:
         yield self.x
@@ -79,9 +79,9 @@ class Point2D:
 
 @dataclass(frozen=True)
 class Point3D:
-    x: float
-    y: float
-    z: float
+    x: float = 0.0
+    y: float = 0.0
+    z: float = 0.0
 
     def __iter__(self) -> Iterator[float]:
         yield self.x

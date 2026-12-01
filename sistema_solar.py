@@ -4,6 +4,10 @@ from classes import Color, Point3D
 from fisica import ANGULO_OURO_RAD, DT, GRAVITACAO, PASSOS_MIN_ORBITA, TRAJETORIA_PERIODO_PADRAO
 from nbody import Orbital
 
+# TODO: utilizar o JPL Horizons (ssd.jpl.nasa.gov/horizons) para obter dados precisos de órbitas (posição, velocidade, etc.) e outros sobre os corpos
+
+# No momento, a gente tem corpos fazendo órbitas que não são realistas, mas que são 'estáveis'. O cometa Halley por exemplo.
+
 
 def periodo_orbital(nome: str) -> float:
     """Periodo em anos da órbita circular do corpo em torno do seu pai."""
@@ -20,8 +24,8 @@ def criar_corpo(nome: str, criados: dict[str, Orbital] | None = None, angulo: fl
     massa = MASSAS[nome]
 
     if pai_nome is None:
-        pos = Point3D(0.0, 0.0, 0.0)
-        vel = Point3D(0.0, 0.0, 0.0)
+        pos = Point3D()
+        vel = Point3D()
     else:
         if criados is None or pai_nome not in criados:
             raise ValueError(f"O pai de {nome!r} ({pai_nome!r}) precisa ser criado antes.")
@@ -39,7 +43,7 @@ def criar_corpo(nome: str, criados: dict[str, Orbital] | None = None, angulo: fl
     return Orbital(
         pos=pos,
         vel=vel,
-        acc=Point3D(0.0, 0.0, 0.0),
+        acc=Point3D(),
         massa=massa,
         densidade=DENSIDADES[nome],
         nome=nome,

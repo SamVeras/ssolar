@@ -23,18 +23,18 @@ def calcular_raio(massa: float, densidade: float) -> float:
 class Orbital:
     """Classe que representa um corpo orbital no sistema n-body."""
 
-    pos: Point3D  # Posição (x, y, z) do corpo
-    vel: Point3D  # Velocidade (vx, vy, vz) do corpo
-    acc: Point3D  # Aceleração (ax, ay, az) do corpo
-    massa: float  # Massa do corpo
-    densidade: float  # Densidade do corpo
+    pos: Point3D = field(default=Point3D())  # Posição (x, y, z) do corpo
+    vel: Point3D = field(default=Point3D())  # Velocidade (vx, vy, vz) do corpo
+    acc: Point3D = field(default=Point3D())  # Aceleração (ax, ay, az) do corpo
+    massa: float = 0.0  # Massa do corpo
+    densidade: float = 1.0  # Densidade do corpo
     raio: float = field(init=False)  # Raio da esfera do corpo, com base na massa e densidade
     nome: str = ""  # Nome do corpo (opcional, padrão: "Corpo #N" onde N é o número do corpo)
     cor: Color = field(default_factory=Color.rand)
     periodo: float = TRAJETORIA_PERIODO_PADRAO  # Período orbital (anos); a trajetória guarda cerca de 1 período
     trajetoria: deque[Point3D] = field(init=False, default_factory=lambda: deque(maxlen=TRAJETORIA_MAX))
     proximo_ponto: float = field(init=False, default=0.0)  # Tempo simulado para o próximo ponto da trajetória
-    ultima_forca: Point3D = field(init=False, default_factory=lambda: Point3D(0.0, 0.0, 0.0))
+    ultima_forca: Point3D = field(init=False, default_factory=Point3D)
     lua: bool = False
 
     contador: ClassVar[int] = 0  # Contador de instâncias da classe Orbital
@@ -134,7 +134,7 @@ class SistemaOrbital:
 
     def referencial_baricentrico(self) -> None:
         """Move o centro de massa para a origem e zera o momento linear total do sistema."""
-        zero = Point3D(0.0, 0.0, 0.0)
+        zero = Point3D()
         massa_total = sum(corpo.massa for corpo in self.corpos)
         centro = sum((corpo.pos * corpo.massa for corpo in self.corpos), zero) / massa_total
         vel_centro = sum((corpo.vel * corpo.massa for corpo in self.corpos), zero) / massa_total
