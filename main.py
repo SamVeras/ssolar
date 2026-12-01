@@ -10,7 +10,19 @@ import constantes as c
 import desenhar as d
 import estado as e
 import fisica
-from classes import GridMode, NameMode, Point2D, Point3D, PointInt, ProjectionMode, Regua, SizeMode, ViewMode
+from classes import (
+    AxisMode,
+    GridMode,
+    GuideMode,
+    NameMode,
+    Point2D,
+    Point3D,
+    PointInt,
+    ProjectionMode,
+    Regua,
+    SizeMode,
+    ViewMode,
+)
 from nbody import Orbital
 from sistema_solar_jpl import criar_corpos
 
@@ -240,44 +252,26 @@ def keyboard(key: bytes, x: int, y: int) -> None:
                 e.corpo_foco = None
 
         case b"g":
-            e.mostrar_grade = not e.mostrar_grade
-
-        case b"G":
-            if e.gridmode_atual == GridMode.SIMPLE:
-                e.gridmode_atual = GridMode.QUADRANT
-            elif e.gridmode_atual == GridMode.QUADRANT:
-                e.gridmode_atual = GridMode.CIRCULAR
-            else:
-                e.gridmode_atual = GridMode.SIMPLE
+            e.gridmode_atual = GridMode(e.gridmode_atual.value % len(GridMode) + 1)
             print(e.gridmode_atual)
 
         case b"e":
-            e.mostrar_eixos = not e.mostrar_eixos
+            e.axismode_atual = AxisMode(e.axismode_atual.value % len(AxisMode) + 1)
+            print(e.axismode_atual)
 
         case b"h":
-            e.mostrar_guia = not e.mostrar_guia
+            e.guidemode_atual = GuideMode(e.guidemode_atual.value % len(GuideMode) + 1)
+            print(e.guidemode_atual)
 
         case b"t":
             e.mostrar_trajetoria = not e.mostrar_trajetoria
 
         case b"s":
-            if e.sizemode_atual == SizeMode.REAL:
-                e.sizemode_atual = SizeMode.VISUAL
-            elif e.sizemode_atual == SizeMode.VISUAL:
-                e.sizemode_atual = SizeMode.REAL
-            else:
-                raise ValueError(f"Modo de tamanho desconhecido: {e.sizemode_atual}")
+            e.sizemode_atual = SizeMode(e.sizemode_atual.value % len(SizeMode) + 1)
             print(e.sizemode_atual)
 
         case b"n":
-            if e.namemode_atual == NameMode.MAJOR:
-                e.namemode_atual = NameMode.ALL
-            elif e.namemode_atual == NameMode.ALL:
-                e.namemode_atual = NameMode.NEAR
-            elif e.namemode_atual == NameMode.NEAR:
-                e.namemode_atual = NameMode.NONE
-            else:
-                e.namemode_atual = NameMode.MAJOR
+            e.namemode_atual = NameMode(e.namemode_atual.value % len(NameMode) + 1)
             print(e.namemode_atual)
 
         case b"z":

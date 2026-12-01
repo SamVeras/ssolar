@@ -9,19 +9,20 @@ from numpy.random import uniform
 
 
 class SizeMode(Enum):
-    REAL = auto()
     VISUAL = auto()
+    REAL = auto()
 
 
 class GridMode(Enum):
     SIMPLE = auto()
     QUADRANT = auto()
     CIRCULAR = auto()
+    NONE = auto()
 
 
 class ProjectionMode(Enum):
-    ORTHOGRAPHIC = auto()
     PERSPECTIVE = auto()
+    ORTHOGRAPHIC = auto()
 
 
 class ViewMode(Enum):
@@ -31,10 +32,23 @@ class ViewMode(Enum):
 
 
 class NameMode(Enum):
-    NONE = auto()
-    NEAR = auto()
     MAJOR = auto()
     ALL = auto()
+    NONE = auto()
+    NEAR = auto()
+
+
+class AxisMode(Enum):
+    NONE = auto()
+    XYZ = auto()
+    XY = auto()
+
+
+class GuideMode(Enum):
+    NONE = auto()
+    XY = auto()
+    XYZ = auto()
+    Z = auto()
 
 
 class Color(NamedTuple):

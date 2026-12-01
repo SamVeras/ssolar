@@ -1,7 +1,19 @@
 import time
 
 import constantes as c
-from classes import Color, GridMode, NameMode, Point3D, PointInt, ProjectionMode, Regua, SizeMode, ViewMode
+from classes import (
+    AxisMode,
+    Color,
+    GridMode,
+    GuideMode,
+    NameMode,
+    Point3D,
+    PointInt,
+    ProjectionMode,
+    Regua,
+    SizeMode,
+    ViewMode,
+)
 from constantes import AZIMUTE_PADRAO, ELEVACAO_PADRAO, FOV_PADRAO, WIN_BG_COLOR, WIN_FG_COLOR, ZOOM_PADRAO
 from nbody import Orbital, SistemaOrbital
 
@@ -22,11 +34,13 @@ fps: float = 0.0
 frame_count: int = 0
 ultimo_fps: float = time.perf_counter()
 
-projecao_atual = ProjectionMode.PERSPECTIVE
-viewmode_atual = ViewMode.SOLID
-namemode_atual = NameMode.MAJOR
-gridmode_atual = GridMode.QUADRANT
-sizemode_atual = SizeMode.VISUAL
+projecao_atual = ProjectionMode(1)
+viewmode_atual = ViewMode(1)
+namemode_atual = NameMode(1)
+gridmode_atual = GridMode(1)
+sizemode_atual = SizeMode(1)
+axismode_atual = AxisMode(1)
+guidemode_atual = GuideMode(1)
 
 camera_azimute: float = AZIMUTE_PADRAO
 camera_elevacao: float = ELEVACAO_PADRAO
@@ -40,12 +54,9 @@ mouse_inicio: PointInt = PointInt(0, 0)  # Onde o botão foi pressionado (decide
 mouse_arrastado: bool = False
 
 mostrar_interface: bool = True
-mostrar_grade: bool = True
-mostrar_eixos: bool = False
-mostrar_guia: bool = True
 mostrar_trajetoria: bool = True
 mostrar_velocidade: bool = True
-mostrar_atracao: bool = True
+mostrar_atracao: bool = True  # TODO também pode ser um enum os vetores
 mostrar_vetores: bool = False
 
 # dark_mode: bool = True

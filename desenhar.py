@@ -7,7 +7,7 @@ import OpenGL.GLUT as glut
 import auxiliares as a
 import constantes as c
 import estado as e
-from classes import Color, GridMode, NameMode, Point2D, Point3D, Regua, SizeMode, ViewMode
+from classes import AxisMode, Color, GridMode, GuideMode, NameMode, Point2D, Point3D, Regua, SizeMode, ViewMode
 from nbody import Orbital
 
 FONTE_2D = glut.GLUT_BITMAP_HELVETICA_12  # pyright: ignore
@@ -129,7 +129,7 @@ def desenhar_regua(regua: Regua) -> None:
 
 def desenhar_eixos(comprimento: float = 1000.0) -> None:
     """Desenha os eixos X, Y e Z na tela."""
-    if not e.mostrar_eixos:
+    if e.axismode_atual == AxisMode.NONE:
         return
 
     ### Parte positiva dos eixos
@@ -144,10 +144,11 @@ def desenhar_eixos(comprimento: float = 1000.0) -> None:
     gl.glVertex3f(0, comprimento, 0)
     gl.glVertex3f(0, 0, 0)
 
-    # Eixo Z (azul)
-    gl.glColor4f(*c.EIXO_Z_COR, 1.0)
-    gl.glVertex3f(0, 0, comprimento)
-    gl.glVertex3f(0, 0, 0)
+    if e.axismode_atual == AxisMode.XYZ:
+        # Eixo Z (azul)
+        gl.glColor4f(*c.EIXO_Z_COR, 1.0)
+        gl.glVertex3f(0, 0, comprimento)
+        gl.glVertex3f(0, 0, 0)
 
     gl.glEnd()
 
@@ -165,10 +166,11 @@ def desenhar_eixos(comprimento: float = 1000.0) -> None:
     gl.glVertex3f(0, 0, 0)
     gl.glVertex3f(0, -comprimento, 0)
 
-    # Eixo Z (azul)
-    gl.glColor4f(*c.EIXO_Z_COR, 1.0)
-    gl.glVertex3f(0, 0, 0)
-    gl.glVertex3f(0, 0, -comprimento)
+    if e.axismode_atual == AxisMode.XYZ:
+        # Eixo Z (azul)
+        gl.glColor4f(*c.EIXO_Z_COR, 1.0)
+        gl.glVertex3f(0, 0, 0)
+        gl.glVertex3f(0, 0, -comprimento)
 
     gl.glEnd()
     gl.glDisable(gl.GL_LINE_STIPPLE)
@@ -182,13 +184,14 @@ def desenhar_grade(tamanho: float = 1000.0, passo: float = 50.0, cor: Color | No
         desenhar_grade_circular(tamanho, passo, cor)
     elif e.gridmode_atual == GridMode.SIMPLE:
         desenhar_grade_simples(tamanho, cor)
+    elif e.gridmode_atual == GridMode.NONE:
+        return
+    else:
+        raise ValueError(f"Modo de grade desconhecido: {e.gridmode_atual}")
 
 
 def desenhar_grade_simples(tamanho: float = 1000.0, cor: Color | None = None) -> None:
     """Desenha uma grade simples no plano XY."""
-    if not e.mostrar_grade:
-        return
-
     if cor is None:
         cor = Color(1.0, 1.0, 1.0)
 
@@ -196,13 +199,14 @@ def desenhar_grade_simples(tamanho: float = 1000.0, cor: Color | None = None) ->
 
     gl.glBegin(gl.GL_LINES)
 
-    # Eixo X
-    gl.glVertex3f(-tamanho, 0.0, 0.0)
-    gl.glVertex3f(tamanho, 0.0, 0.0)
+    if e.axismode_atual == AxisMode.NONE:
+        # Eixo X
+        gl.glVertex3f(-tamanho, 0.0, 0.0)
+        gl.glVertex3f(tamanho, 0.0, 0.0)
 
-    # Eixo Y
-    gl.glVertex3f(0.0, -tamanho, 0.0)
-    gl.glVertex3f(0.0, tamanho, 0.0)
+        # Eixo Y
+        gl.glVertex3f(0.0, -tamanho, 0.0)
+        gl.glVertex3f(0.0, tamanho, 0.0)
 
     # Limites
     gl.glVertex3f(-tamanho, -tamanho, 0.0)
@@ -227,9 +231,6 @@ def desenhar_grade_circular(
     segmentos: int = 64,
 ) -> None:
     """Desenha grade circular no plano XY."""
-    if not e.mostrar_grade:
-        return
-
     if cor is None:
         cor = Color(1.0, 1.0, 1.0)
 
@@ -251,7 +252,7 @@ def desenhar_grade_circular(
 
     gl.glEnd()
 
-    if e.mostrar_eixos:
+    if e.axismode_atual == AxisMode.NONE:
         return
 
     # Divisão em quadrantes
@@ -271,9 +272,6 @@ def desenhar_grade_circular(
 
 def desenhar_grade_quadrante(tamanho: float = 1000.0, passo: float = 50.0, cor: Color | None = None) -> None:
     """Desenha uma grade no plano XY."""
-    if not e.mostrar_grade:
-        return
-
     if cor is None:
         cor = Color(1.0, 1.0, 1.0)
 
@@ -283,7 +281,7 @@ def desenhar_grade_quadrante(tamanho: float = 1000.0, passo: float = 50.0, cor: 
 
     x = -tamanho
     while x <= tamanho:
-        if x == 0 and e.mostrar_eixos:
+        if x == 0 and e.axismode_atual != AxisMode.NONE:
             x += passo
             continue
 
@@ -293,7 +291,7 @@ def desenhar_grade_quadrante(tamanho: float = 1000.0, passo: float = 50.0, cor: 
 
     y = -tamanho
     while y <= tamanho:
-        if y == 0 and e.mostrar_eixos:
+        if y == 0 and e.axismode_atual != AxisMode.NONE:
             y += passo
             continue
 
@@ -305,36 +303,39 @@ def desenhar_grade_quadrante(tamanho: float = 1000.0, passo: float = 50.0, cor: 
 
 def desenhar_guia(orbital: Orbital) -> None:
     """Desenha a projeção do corpo no plano XY e suas guias até os eixos."""
-    if not e.mostrar_guia:
+    if e.guidemode_atual == GuideMode.NONE:
         return
 
     x, y, z = orbital.pos
 
     gl.glEnable(gl.GL_LINE_STIPPLE)
 
-    # Linha vertical do corpo até o plano XY
-    gl.glLineStipple(1, 0x3333)
-    gl.glColor4f(*c.EIXO_Z_COR, 0.7)
-    gl.glBegin(gl.GL_LINES)
-    gl.glVertex3f(x, y, z)
-    gl.glVertex3f(x, y, 0.0)
-    gl.glEnd()
+    if e.guidemode_atual == GuideMode.XYZ or e.guidemode_atual == GuideMode.Z:
+        # Linha vertical do corpo até o plano XY
+        gl.glLineStipple(1, 0x3333)
+        gl.glColor4f(*c.EIXO_Z_COR, 0.7)
+        gl.glBegin(gl.GL_LINES)
+        gl.glVertex3f(x, y, z)
+        gl.glVertex3f(x, y, 0.0)
+        gl.glEnd()
 
-    # Linhas no plano XY até os eixos X e Y
-    gl.glLineStipple(1, 0x0F0F)
-    gl.glBegin(gl.GL_LINES)
+    if e.guidemode_atual == GuideMode.XYZ or e.guidemode_atual == GuideMode.XY:
+        # Linhas no plano XY até os eixos X e Y
+        gl.glLineStipple(1, 0x0F0F)
+        gl.glBegin(gl.GL_LINES)
 
-    # até o eixo X (ou seja, y = 0)
-    gl.glColor4f(*c.EIXO_Y_COR, 0.5)
-    gl.glVertex3f(x, y, 0.0)
-    gl.glVertex3f(x, 0.0, 0.0)
+        # até o eixo X (ou seja, y = 0)
+        gl.glColor4f(*c.EIXO_Y_COR, 0.5)
+        gl.glVertex3f(x, y, 0.0)
+        gl.glVertex3f(x, 0.0, 0.0)
 
-    # até o eixo Y (ou seja, x = 0)
-    gl.glColor4f(*c.EIXO_X_COR, 0.5)
-    gl.glVertex3f(x, y, 0.0)
-    gl.glVertex3f(0.0, y, 0.0)
+        # até o eixo Y (ou seja, x = 0)
+        gl.glColor4f(*c.EIXO_X_COR, 0.5)
+        gl.glVertex3f(x, y, 0.0)
+        gl.glVertex3f(0.0, y, 0.0)
 
-    gl.glEnd()
+        gl.glEnd()
+
     gl.glDisable(gl.GL_LINE_STIPPLE)
 
 
