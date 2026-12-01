@@ -28,7 +28,7 @@ class Orbital:
     acc: Point3D = field(default=Point3D())  # Aceleração (ax, ay, az) do corpo
     massa: float = 0.0  # Massa do corpo
     densidade: float = 1.0  # Densidade do corpo
-    raio: float = field(init=False)  # Raio da esfera do corpo, com base na massa e densidade
+    raio: float = 1.0  # Raio da esfera do corpo, com base na massa e densidade
     nome: str = ""  # Nome do corpo (opcional, padrão: "Corpo #N" onde N é o número do corpo)
     cor: Color = field(default_factory=Color.rand)
     periodo: float = TRAJETORIA_PERIODO_PADRAO  # Período orbital (anos); a trajetória guarda cerca de 1 período
@@ -63,7 +63,7 @@ class Orbital:
             Orbital.contador += 1
             self.nome = f"Corpo #{Orbital.contador}"
 
-        self.raio = calcular_raio(self.massa, self.densidade)
+        # self.raio = calcular_raio(self.massa, self.densidade)
         self.trajetoria.append(self.pos)
 
 

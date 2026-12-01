@@ -12,7 +12,7 @@ import estado as e
 import fisica
 from classes import GridMode, NameMode, Point2D, Point3D, PointInt, ProjectionMode, Regua, SizeMode, ViewMode
 from nbody import Orbital
-from sistema_solar import criar_corpos
+from sistema_solar_jpl import criar_corpos
 
 # TODO importante: consertar questão de escala para poder representar corpos com massas, densidades e distâncias realistas
 # TODO adicionar algum tipo de painel de interface? para mudar as opções todas
