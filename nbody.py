@@ -3,8 +3,9 @@ from collections import deque
 from dataclasses import dataclass, field
 from typing import ClassVar
 
+import auxiliares as a
 from classes import Color, Point3D
-from fisica import GRAVITACAO, MASSA_SOLAR, SUAVIZACAO, TRAJETORIA_MAX, TRAJETORIA_PERIODO_PADRAO, UA
+from fisica import GRAVITACAO, MASSA_SOLAR, SUAVIZACAO, TRAJETORIA_MAX, TRAJETORIA_MIN_DIST, UA
 
 # ================== FUNÇÕES AUXILIARES ================== #
 
@@ -31,9 +32,9 @@ class Orbital:
     raio: float = 1.0  # Raio da esfera do corpo, com base na massa e densidade
     nome: str = ""  # Nome do corpo (opcional, padrão: "Corpo #N" onde N é o número do corpo)
     cor: Color = field(default_factory=Color.rand)
-    periodo: float = TRAJETORIA_PERIODO_PADRAO  # Período orbital (anos); a trajetória guarda cerca de 1 período
+    periodo: float = 1.0  # Período orbital (anos); a trajetória guarda cerca de 1 período (fallback = 1 ano)
     trajetoria: deque[Point3D] = field(init=False, default_factory=lambda: deque(maxlen=TRAJETORIA_MAX))
-    proximo_ponto: float = field(init=False, default=0.0)  # Tempo simulado para o próximo ponto da trajetória
+    # proximo_ponto: float = field(init=False, default=0.0)  # Tempo simulado para o próximo ponto da trajetória
     ultima_forca: Point3D = field(init=False, default_factory=Point3D)
     lua: bool = False
 
@@ -46,9 +47,12 @@ class Orbital:
 
     def registrar_trajetoria(self, tempo: float) -> None:
         """Guarda a posição na trajetória a cada (periodo / TRAJETORIA_MAX) de tempo simulados."""
-        if tempo >= self.proximo_ponto:
-            self.proximo_ponto = tempo + self.periodo / TRAJETORIA_MAX
+        if not self.trajetoria or a.distancia_3d(self.pos, self.trajetoria[-1]) > TRAJETORIA_MIN_DIST:
             self.trajetoria.append(self.pos)
+
+        # if tempo >= self.proximo_ponto:
+        #     self.proximo_ponto = tempo + self.periodo / TRAJETORIA_MAX
+        #     self.trajetoria.append(self.pos)
 
     def acelerar(self, dt: float) -> None:
         """Aplica a aceleração atual a velocidade durante intervalo dt."""
@@ -132,15 +136,15 @@ class SistemaOrbital:
             corpo.ultima_forca = corpo.acc
             corpo.registrar_trajetoria(self.tempo)
 
-    def referencial_baricentrico(self) -> None:
-        """Move o centro de massa para a origem e zera o momento linear total do sistema."""
-        zero = Point3D()
-        massa_total = sum(corpo.massa for corpo in self.corpos)
-        centro = sum((corpo.pos * corpo.massa for corpo in self.corpos), zero) / massa_total
-        vel_centro = sum((corpo.vel * corpo.massa for corpo in self.corpos), zero) / massa_total
+    # def referencial_baricentrico(self) -> None:
+    #     """Move o centro de massa para a origem e zera o momento linear total do sistema."""
+    #     zero = Point3D()
+    #     massa_total = sum(corpo.massa for corpo in self.corpos)
+    #     centro = sum((corpo.pos * corpo.massa for corpo in self.corpos), zero) / massa_total
+    #     vel_centro = sum((corpo.vel * corpo.massa for corpo in self.corpos), zero) / massa_total
 
-        for corpo in self.corpos:
-            corpo.pos = corpo.pos - centro
-            corpo.vel = corpo.vel - vel_centro
-            corpo.trajetoria.clear()
-            corpo.trajetoria.append(corpo.pos)
+    #     for corpo in self.corpos:
+    #         corpo.pos = corpo.pos - centro
+    #         corpo.vel = corpo.vel - vel_centro
+    #         corpo.trajetoria.clear()
+    #         corpo.trajetoria.append(corpo.pos)

@@ -252,7 +252,7 @@ def desenhar_grade_circular(
 
     gl.glEnd()
 
-    if e.axismode_atual == AxisMode.NONE:
+    if e.axismode_atual != AxisMode.NONE:
         return
 
     # Divisão em quadrantes

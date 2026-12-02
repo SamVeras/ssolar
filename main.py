@@ -419,7 +419,7 @@ def main() -> None:
     registrar_callbacks()
     for corpo in criar_corpos():
         e.sistema.adicionar_corpo(corpo)
-    e.sistema.referencial_baricentrico()  # centro de massa na origem e momento total zero (o Sol não fica parado)
+    # e.sistema.referencial_baricentrico()  # centro de massa na origem e momento total zero (o Sol não fica parado)
     glut.glutMainLoop()
 
 

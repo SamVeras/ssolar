@@ -1,7 +1,12 @@
+import logging
+
+import fisica as f
 from classes import Color, Point3D
 from nbody import Orbital
 
 # Nota: os dados de posição e velocidade são relacionados ao dia 01/12/2026, às 00:00:00 UTC
+
+log = logging.getLogger(__name__)
 
 
 def criar_corpo(n: str, d: dict, l: bool = False) -> Orbital:
@@ -12,6 +17,7 @@ def criar_corpo(n: str, d: dict, l: bool = False) -> Orbital:
     periodo = d["periodo"]
     raio = converter_raio(d["raio"])
     cor = CORES.get(n, Color(1.0, 0.0, 0.0))
+    log.info(f"Corpo criado: {n}")
     return Orbital(
         nome=n, pos=pos, vel=vel, massa=massa, densidade=densidade, periodo=periodo, raio=raio, cor=cor, lua=l
     )
@@ -26,6 +32,16 @@ def criar_corpos() -> list[Orbital]:
     corpos.extend([criar_corpo(n, d) for n, d in COMETAS.items()])
     corpos.extend([criar_corpo(n, d) for n, d in SONDAS.items()])
     corpos.extend([criar_corpo(n, d, l=True) for n, d in LUAS.items()])
+
+    # Verificar estabilidade das órbitas
+    for corpo in corpos:
+        if corpo.periodo > 0.0 and corpo.periodo * f.PASSOS_POR_ANO < f.PASSOS_MIN_ORBITA:
+            log.warning(
+                f"Corpo {corpo.nome} com período orbital de {corpo.periodo:.6f} anos "
+                f"tem menos de {f.PASSOS_MIN_ORBITA} passos por órbita ({corpo.periodo * f.PASSOS_POR_ANO:.2f}). "
+                "Órbita instável, descartando."
+            )
+            corpos.remove(corpo)
 
     return corpos
 
@@ -428,7 +444,7 @@ LUAS: dict[str, dict] = {
     # },
 }
 
-COMETAS: dict[str, dict] = {  # TODO
+COMETAS: dict[str, dict] = {  # TODO maior resolução de resolução no periélio, periodo orbital é enganoso
     "Halley": {
         "massa": 2.2 * 1e-10,  # e14kg -> e24kg https://en.wikipedia.org/wiki/Halley%27s_Comet
         "densidade": 0.55,  # wikipedia também
@@ -460,4 +476,23 @@ CORES: dict[str, Color] = {
     "Urano": Color(0.67, 0.88, 0.9),
     "Netuno": Color(0.24, 0.35, 0.78),
     "Lua": Color(0.75, 0.75, 0.75),
+    "Plutão": Color(0.78, 0.63, 0.54),
+    "Ceres": Color(0.48, 0.47, 0.44),
+    "Halley": Color(0.28, 0.25, 0.22),
+    "Voyager 1": Color(0.86, 0.72, 0.43),
+    "Luna": Color(0.62, 0.62, 0.59),
+    "Fobos": Color(0.43, 0.34, 0.29),
+    "Deimos": Color(0.57, 0.53, 0.47),
+    "Ganimedes": Color(0.58, 0.54, 0.48),
+    "Calisto": Color(0.35, 0.31, 0.28),
+    "Io": Color(0.91, 0.67, 0.28),
+    "Titã": Color(0.78, 0.55, 0.31),
+    "Reia": Color(0.68, 0.67, 0.63),
+    "Jápeto": Color(0.42, 0.36, 0.30),
+    "Titânia": Color(0.60, 0.56, 0.52),
+    "Oberon": Color(0.48, 0.44, 0.41),
+    "Umbriel": Color(0.25, 0.24, 0.23),
+    "Tritão": Color(0.72, 0.64, 0.62),
+    "Proteu": Color(0.39, 0.39, 0.37),
+    "Nereida": Color(0.57, 0.55, 0.52),
 }

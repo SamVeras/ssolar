@@ -1,7 +1,7 @@
 import math
 
 from classes import Color, Point3D
-from fisica import ANGULO_OURO_RAD, DT, GRAVITACAO, PASSOS_MIN_ORBITA, TRAJETORIA_PERIODO_PADRAO
+from fisica import ANGULO_OURO_RAD, DT, GRAVITACAO, PASSOS_MIN_ORBITA
 from nbody import Orbital
 
 # TODO: utilizar o JPL Horizons (ssd.jpl.nasa.gov/horizons) para obter dados precisos de órbitas (posição, velocidade, etc.) e outros sobre os corpos
@@ -49,7 +49,7 @@ def criar_corpo(nome: str, criados: dict[str, Orbital] | None = None, angulo: fl
         nome=nome,
         cor=CORES[nome],
         lua=lua,
-        periodo=periodo_orbital(nome) if pai_nome is not None else TRAJETORIA_PERIODO_PADRAO,
+        periodo=periodo_orbital(nome) if pai_nome is not None else 1.0,  # 1 ano como fallback
     )
 
 
