@@ -7,7 +7,20 @@ import OpenGL.GLUT as glut
 import auxiliares as a
 import constantes as c
 import estado as e
-from classes import AxisMode, Color, GridMode, GuideMode, NameMode, Point2D, Point3D, Regua, SizeMode, ViewMode
+import fisica as f
+from classes import (
+    AxisMode,
+    Color,
+    GridMode,
+    GuideMode,
+    NameMode,
+    Point2D,
+    Point3D,
+    Regua,
+    SizeMode,
+    VectorMode,
+    ViewMode,
+)
 from nbody import Orbital
 
 FONTE_2D = glut.GLUT_BITMAP_HELVETICA_12  # pyright: ignore
@@ -38,17 +51,18 @@ def desenhar_interface() -> None:
 
     # ==================================================== #
 
-    desenhar_texto("Simulação N-Body", 20, altura - 30, cor=e.cor_fg)
+    desenhar_texto(f"Simulação N-Body, DT={f.DT:.5e}", 20, altura - 30, cor=e.cor_fg)
     desenhar_texto(f"FPS: {e.fps:.2f}", 20, altura - 50, cor=e.cor_fg)
     desenhar_texto(f"Número de corpos: {len(e.sistema.corpos)}", 20, altura - 70, cor=e.cor_fg)
-    # desenhar_texto(f"Escala de tempo: {e.escala_tempo:.2f}x", 20, altura - 90, cor=e.cor_fg)
     nome_velocidade = c.VELOCIDADES[e.velocidade_tecla][0]
     aviso_cpu = " (CPU limitada)" if e.limitado_cpu else ""
     desenhar_texto(f"Velocidade: {nome_velocidade}{aviso_cpu}", 20, altura - 90, cor=e.cor_fg)
-    desenhar_texto(f"Tempo simulado: {a.anos_para_tempo(e.sistema.tempo)}", 20, altura - 110, cor=e.cor_fg)
+    t, d = a.anos_para_tempo(e.sistema.tempo)
+    desenhar_texto(f"Data: {d}", 20, altura - 110, cor=e.cor_fg)
+    desenhar_texto(f"Tempo simulado: {t}", 20, altura - 130, cor=e.cor_fg)
 
     if e.pausado:
-        desenhar_texto("PAUSADO", largura - 100, altura - 30, cor=e.cor_fg)
+        desenhar_texto("PAUSADO", largura / 2 - 20, altura - 30, cor=e.cor_fg)
 
     if e.corpo_foco is not None:
         desenhar_texto(f"Foco: {e.corpo_foco.nome}", 20, altura - 130, cor=e.cor_fg)
@@ -103,6 +117,24 @@ def mostrar_informacoes(orbital: Orbital) -> None:
     desenhar_texto(f"Densidade: {orbital.densidade:.3f} kg/m³", 20, 80, cor=e.cor_fg)
     desenhar_texto(f"Raio: {orbital.raio:.3e} UA", 20, 100, cor=e.cor_fg)
     desenhar_texto(f"Corpo: {orbital.nome}", 20, 120, cor=e.cor_fg)
+
+
+def desenhar_caixa(tamanho: float = 100) -> None:
+    """Desenha uma caixa 3D no espaço para referência visual."""
+    gl.glColor4f(1.0, 1.0, 1.0, 0.1)  # cor branca com transparência
+    gl.glBegin(gl.GL_LINES)
+
+    # Linhas da caixa
+    for x in (-tamanho, tamanho):
+        for y in (-tamanho, tamanho):
+            gl.glVertex3f(x, y, -tamanho)
+            gl.glVertex3f(x, y, tamanho)
+            gl.glVertex3f(x, -tamanho, y)
+            gl.glVertex3f(x, tamanho, y)
+            gl.glVertex3f(-tamanho, x, y)
+            gl.glVertex3f(tamanho, x, y)
+
+    gl.glEnd()
 
 
 def desenhar_regua(regua: Regua) -> None:
@@ -411,25 +443,22 @@ def desenhar_nome(orbital: Orbital, pos: Point2D | None) -> None:
 
 def desenhar_velocidade(orbital: Orbital) -> None:
     """Desenha o vetor de velocidade do corpo orbital."""
-    if not e.mostrar_velocidade:
-        return
     desenhar_vetor(orbital.pos, orbital.vel * c.VETORES_ESCALA, cor=c.VEL_COR)
 
 
 def desenhar_atracao(orbital: Orbital) -> None:
     """Desenha o vetor de atração do corpo orbital."""
-    if not e.mostrar_atracao:
-        return
     desenhar_vetor(orbital.pos, orbital.ultima_forca * c.VETORES_ESCALA, cor=c.ATRACAO_COR)
 
 
 def desenhar_vetores(orbital: Orbital) -> None:
     """Desenha os vetores de velocidade, aceleração e atração do corpo orbital."""
-    if not e.mostrar_vetores:
+    if e.vectormode_atual == VectorMode.NONE:
         return
-
-    desenhar_velocidade(orbital)
-    desenhar_atracao(orbital)
+    if e.vectormode_atual == VectorMode.VELOCITY or e.vectormode_atual == VectorMode.BOTH:
+        desenhar_velocidade(orbital)
+    if e.vectormode_atual == VectorMode.ATTRACTION or e.vectormode_atual == VectorMode.BOTH:
+        desenhar_atracao(orbital)
 
 
 def raio_desenho(orbital: Orbital) -> float:

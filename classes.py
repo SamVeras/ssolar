@@ -51,6 +51,13 @@ class GuideMode(Enum):
     Z = auto()
 
 
+class VectorMode(Enum):
+    NONE = auto()
+    ATTRACTION = auto()
+    VELOCITY = auto()
+    BOTH = auto()
+
+
 class Color(NamedTuple):
     r: float = 1.0
     g: float = 1.0

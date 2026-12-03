@@ -36,6 +36,7 @@ class Orbital:
         return 4 / 3 * math.pi * self.raio**3
 
     def registrar_trajetoria(self, tempo: float) -> None:
+        # TODO forma alternativa de registrar e mostrar trajetoria = tempo minimo, pontos ao invés de linhas
         """Guarda a posição na trajetória a cada (periodo / TRAJETORIA_MAX) de tempo simulados."""
         if not self.trajetoria or a.distancia_3d(self.pos, self.trajetoria[-1]) > TRAJETORIA_MIN_DIST:
             self.trajetoria.append(self.pos)

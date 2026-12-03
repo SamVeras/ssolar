@@ -22,13 +22,11 @@ from classes import (
     ProjectionMode,
     Regua,
     SizeMode,
+    VectorMode,
     ViewMode,
 )
 from nbody import Orbital
 from sistema_solar_jpl import criar_corpos
-
-# TODO adicionar algum tipo de painel de interface? para mudar as opções todas
-# TODO adicionar um display de comandos (F1) para mostrar os comandos e atalhos do programa
 
 log = logging.getLogger(__name__)
 
@@ -48,6 +46,15 @@ def inicializar_janela() -> int:
     gl.glEnable(gl.GL_BLEND)
     gl.glLineWidth(c.ESPESSURA_LINHAS)
     gl.glBlendFunc(gl.GL_SRC_ALPHA, gl.GL_ONE_MINUS_SRC_ALPHA)
+
+    if id < 1:
+        log.error("Falha ao criar a janela OpenGL.")
+        return id
+
+    if gl.glGetString(gl.GL_VERSION) is not None:
+        log.info(f"OpenGL versão: {gl.glGetString(gl.GL_VERSION)}")
+
+    log.info(f"Janela criada: {c.WIN_TITLE.decode()} ({c.WIN_WIDTH}x{c.WIN_HEIGHT})")
     return id
 
 
@@ -62,6 +69,7 @@ def registrar_callbacks() -> None:
     glut.glutPassiveMotionFunc(mouse_passive)
     glut.glutMouseWheelFunc(mouse_wheel)
     glut.glutSpecialFunc(special_keyboard)
+    log.info("Callbacks registrados com sucesso.")
 
 
 def posicionar_camera() -> None:
@@ -115,6 +123,11 @@ def selecionar_orbital(mouse_x: int, mouse_y: int) -> None:
             selecionado = corpo
             menor_distancia = distancia
 
+    if e.corpo_selecionado is None and selecionado is not None:
+        log.info(f"Corpo selecionado: {selecionado.nome}")
+
+    if e.corpo_selecionado is not None and selecionado is None:
+        log.info("Corpo deselecionado.")
     e.corpo_selecionado = selecionado
 
 
@@ -162,6 +175,9 @@ def display() -> None:
 
     d.desenhar_grade(cor=e.cor_fg, tamanho=c.TAMANHO_GRADE_EIXOS, passo=1)
     d.desenhar_eixos(c.TAMANHO_GRADE_EIXOS)
+
+    if e.mostrar_caixa:
+        d.desenhar_caixa(c.TAMANHO_GRADE_EIXOS)
 
     for corpo in e.sistema.corpos:
         d.desenhar_trajetoria(corpo)
@@ -212,7 +228,25 @@ def reshape(width: int, height: int) -> None:
 
 AJUDA: list[str] = [
     "Teclas de atalho:",
-    # TODO
+    "Esc / Q       Sair da aplicação",
+    "P             Alternar projeção",
+    "V             Alternar modo de visualização",
+    "Espaço        Pausar / despausar simulação",
+    "Números       Alterar velocidade da simulação",
+    "R             Resetar câmera, zoom e FOV",
+    "F             Alternar foco no corpo selecionado",
+    "G             Alternar modo de grade",
+    "E             Alternar modo de eixos",
+    "H             Alternar modo de guias",
+    "T             Mostrar / ocultar trajetórias",
+    "S             Alternar modo de tamanho",
+    "N             Alternar modo de nomes",
+    "Z             Alternar modo de vetores",
+    "B             Mostrar / ocultar caixa delimitadora",
+    "D             Alternar cores de fundo e primeiro plano",
+    "I             Mostrar / ocultar interface",
+    "Tab           Selecionar próximo corpo",
+    "F1            Exibir esta ajuda",
 ]
 
 
@@ -280,13 +314,11 @@ def keyboard(key: bytes, x: int, y: int) -> None:
             log.info(f"Modo de nome mudado: {e.namemode_atual.name}")
 
         case b"z":
-            e.mostrar_atracao = not e.mostrar_atracao
+            e.vectormode_atual = VectorMode(e.vectormode_atual.value % len(VectorMode) + 1)
+            log.info(f"Modo de vetores mudado: {e.vectormode_atual.name}")
 
-        case b"x":
-            e.mostrar_velocidade = not e.mostrar_velocidade
-
-        case b"c":
-            e.mostrar_vetores = not e.mostrar_vetores
+        case b"b":
+            e.mostrar_caixa = not e.mostrar_caixa
 
         case b"d":
             e.cor_bg, e.cor_fg = e.cor_fg, e.cor_bg

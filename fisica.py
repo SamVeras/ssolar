@@ -5,7 +5,7 @@ UA: float = 149_597_870_700.0  # metros
 MASSA_SOLAR: float = 1.98847e30  # kg
 SUAVIZACAO: float = 1e-5  # Fator de suavização para evitar singularidades na força gravitacional
 TRAJETORIA_MAX: int = 200  # Número máximo de pontos na trajetória de um corpo orbital
-TRAJETORIA_MIN_DIST: float = 1e-3  # Distância mínima entre pontos consecutivos da trajetória (UA)
+TRAJETORIA_MIN_DIST: float = 5e-4  # Distância mínima entre pontos consecutivos da trajetória (UA)
 
 DIAS_POR_ANO: float = 365.25  # considerando anos bissextos
 # 1461 = 6 horas [24h/6h = 4 passos/dia, 365.25 dias * 4 passos/dia = 1461 passos/ano]

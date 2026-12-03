@@ -9,11 +9,9 @@ from classes import Point2D, Point3D
 #                    FUNÇÕES AUXILIARES                    #
 # ======================================================== #
 
-# TODO funções que convertem valores reais em unidades astronômicas (e vice-versa) para auxiliar na criação de corpos e visualização de dados
 
-
-def anos_para_tempo(anos: float) -> str:
-    # TODO levar em conta anos bissextos? não sei se ligo pra isso
+def anos_para_tempo(anos: float, data: tuple[int, int, int] = (1, 12, 2026)) -> tuple[str, str]:
+    """Converte anos em uma string de tempo legível (anos, dias, horas, minutos, segundos)."""
     total: int = int(anos * 365.25 * 24 * 60 * 60)
     a, total = divmod(total, 31_557_600)
     d, total = divmod(total, 86_400)
@@ -28,7 +26,11 @@ def anos_para_tempo(anos: float) -> str:
         f"{s}s" if s else "",
     ]
 
-    return " ".join([s for s in strings if s]) or "0s"
+    dia = data[0] + d
+    mes = data[1] + a // 12
+    ano = data[2] + a
+
+    return " ".join([s for s in strings if s]) or "0s", f"{dia:02d}/{mes:02d}/{ano:04d} {h:02d}:{m:02d}:{s:02d}"
 
 
 def unidades_por_pixel(altura: int, distancia_tela: float, fov: float) -> float:
