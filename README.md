@@ -76,3 +76,44 @@ Usos:
 - Escrita de mensagens de commit e de alguns comentários no código.
 
 O restante do código foi escrito por mim.
+
+## Adicionando corpos orbitais
+
+Para extender o projeto com novos corpos orbitais, é necessário criar uma nova entrada no arquivo `sistema_solar_jpl.py` em um de seus dicionários (`ESTRELAS`, `PLANETAS`, `PLANETAS_ANAOS`, `LUAS`, `COMETAS` ou `SONDAS`):
+
+```Python
+...
+    "Terra": {
+        "massa": 5.97217,     # x10^24kg
+        "densidade": 5.5134,  # g cm^3
+        "raio": 6378.1366,    # km
+        "periodo": 1.0000174, # anos
+        "posição": (3.627354225881210e-01, 9.170542699925136e-01, -5.872375294198068e-05),    # UA
+        "velocidade": (-1.627485433351427e-02, 6.268918085983133e-03, 3.259688997559935e-07), # UA/dia
+    },
+...
+```
+
+**Notas**: é importante atentar-se às unidades de medida corretas. As unidades utilizadas internamente pelo projeto e as providenciadas pelas fontes on-line (JPL Horizons, Wikipedia, etc.) não são necessariamente as mesmas.
+
+| Medida     | Unidades do `sistema_solar_jpl.py` | Unidades de Projeto |
+| ---------  | ---------------------------------- | ------------------- |
+| Massa      | x10^24 kg                          | Massa Solar         |
+| Densidade  | g*cm^3                             | kg*m^3              |
+| Distância  | km                                 | Unidade Astronômica |
+| Velocidade | UA/dia                             | UA/ano              |
+| Período    | anos                               | anos                |
+
+Na [interface Web do JPL Horizons](https://ssd.jpl.nasa.gov/horizons/app.html#/):
+
+Para conseguir dados como massa, densidade, raio e período orbital:
+
+1. **Ephemeris Type**: Observer Table
+2. **Target Body**: o corpo orbital especificado
+3. **Observer Location**: Sun (body center) [*utilize o atalho @10 para encontrar facilmente*]
+4. **Time Specification**: 2026-12-01 00:00 UT [*mude 'Specify time span' para 'Specify list of times' e adicione a data `2026-12-01 00:00` à lista*]
+5. **Table Settings**: defaults
+
+Para encontrar os vetores de posição e velocidade, utilize as mesmas opções da Observer Table, exceto:
+1. **Ephemeris Type**: Vector Table
+5. **Table Settings**: mude a opção 'Output units' para 'au and days'
