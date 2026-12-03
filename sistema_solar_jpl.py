@@ -9,10 +9,6 @@ from nbody import Orbital
 # Nota: os dados de posição e velocidade são relacionados ao dia 01/12/2026, às 00:00:00 UTC
 # Vetores são centrados no Sol (500@10)
 
-AJUSTAR_DT_INSTAVEIS: bool = True
-# Ajusta uma variável de DT máximo para estabilizar órbitas com períodos pequenos. Por consequência, o passo de integração é menor, mas podemos incluir todas os corpos listados com órbitas estabilizadas.
-# Se desativado, o passo de integração é maior, e os corpos com órbitas de períodos pequenos demais são removidos.
-
 log = logging.getLogger(__name__)
 
 
@@ -46,23 +42,28 @@ def criar_corpos() -> list[Orbital]:
         f"Período orbital mínimo com {f.PASSOS_MIN_ORBITA} passos/órbita: {a.anos_para_tempo(periodo_min)[0]}."
     )
 
+    descartados: int = 0
+
     # Verificar estabilidade das órbitas
     for corpo in corpos[:]:  # iterar sobre uma cópia da lista para poder remover corpos instáveis
         if corpo.periodo > 0.0 and corpo.periodo * f.PASSOS_POR_ANO < f.PASSOS_MIN_ORBITA:
             t_legivel = a.anos_para_tempo(corpo.periodo)[0]
             log.warning(
-                f"Corpo {corpo.nome} tem período de {t_legivel} e menos de {f.PASSOS_MIN_ORBITA} passos por órbita ({corpo.periodo * f.PASSOS_POR_ANO:.2f})."
+                f"{corpo.nome} tem período de {t_legivel} e menos de {f.PASSOS_MIN_ORBITA} passos por órbita ({corpo.periodo * f.PASSOS_POR_ANO:.2f})."
             )
 
-            if not AJUSTAR_DT_INSTAVEIS:
-                log.warning(f"Removendo corpo {corpo.nome} da simulação.")
+            if not f.AJUSTAR_DT_INSTAVEIS:
+                log.warning(f"Removendo {corpo.nome} da simulação.")
                 corpos.remove(corpo)
+                descartados += 1
 
-    if AJUSTAR_DT_INSTAVEIS:
+    if f.AJUSTAR_DT_INSTAVEIS:
         periodos = [c.periodo for c in corpos if c.periodo > 0.0]
         e.dt_maximo = min(periodos) / f.PASSOS_MIN_ORBITA if periodos else float("inf")
         t = a.anos_para_tempo(e.dt_maximo)
         log.info(f"Maior dt permitido: {t[0]} (para {f.PASSOS_MIN_ORBITA} passos na órbita mais curta)")
+
+    log.info(f"{descartados} corpos descartados.")
 
     return corpos
 

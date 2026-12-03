@@ -27,4 +27,9 @@ PASSOS_POR_ANO: int = PASSOS_POR_ANO_LISTA["6h"]  # Número de passos de integra
 PASSOS_MIN_ORBITA: int = 100  # Órbitas com menos menos passos que isso são imprecisas/instáveis e são descartadas
 DT: float = 1.0 / PASSOS_POR_ANO  # Passo de integração (em anos)
 
+# Ajusta uma variável de DT máximo para estabilizar órbitas com períodos pequenos. Por consequência, o passo de integração é menor, mas podemos incluir todas os corpos listados com órbitas estabilizadas.
+# Se desativado, o passo de integração é maior, e os corpos com órbitas de períodos pequenos demais são removidos.
+AJUSTAR_DT_INSTAVEIS: bool = True
+
+
 KMS_POR_UA_ANO: float = UA / (DIAS_POR_ANO * 24 * 3600 * 1000)  # ~ 4.74047

@@ -11,12 +11,13 @@ from classes import Point2D, Point3D
 
 
 def anos_para_tempo(anos: float, data: tuple[int, int, int] = (1, 12, 2026)) -> tuple[str, str]:
-    """Converte anos em uma string de tempo legível (anos, dias, horas, minutos, segundos)."""
-    total: int = int(anos * 365.25 * 24 * 60 * 60)
-    a, total = divmod(total, 31_557_600)
-    d, total = divmod(total, 86_400)
-    h, total = divmod(total, 3_600)
-    m, s = divmod(total, 60)
+    """Converte anos em uma string de tempo legível (anos, dias, horas, minutos, segundos, ms)."""
+    total: int = round(anos * 31_557_600 * 1000)  # em milissegundos
+    a, total = divmod(total, 31_557_600_000)
+    d, total = divmod(total, 86_400_000)
+    h, total = divmod(total, 3_600_000)
+    m, total = divmod(total, 60_000)
+    s, ms = divmod(total, 1000)
 
     strings: list[str] = [
         f"{a}a" if a else "",
@@ -24,13 +25,14 @@ def anos_para_tempo(anos: float, data: tuple[int, int, int] = (1, 12, 2026)) -> 
         f"{h}h" if h else "",
         f"{m}m" if m else "",
         f"{s}s" if s else "",
+        f"{ms}ms" if ms else "",
     ]
 
     dia = data[0] + d
     mes = data[1] + a // 12
     ano = data[2] + a
 
-    return " ".join([s for s in strings if s]) or "0s", f"{dia:02d}/{mes:02d}/{ano:04d} {h:02d}:{m:02d}:{s:02d}"
+    return " ".join([p for p in strings if p]) or "0ms", f"{dia:02d}/{mes:02d}/{ano:04d} {h:02d}:{m:02d}:{s:02d}"
 
 
 def unidades_por_pixel(altura: int, distancia_tela: float, fov: float) -> float:

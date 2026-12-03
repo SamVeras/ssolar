@@ -1,3 +1,4 @@
+import logging
 import math
 
 import OpenGL.GL as gl
@@ -24,6 +25,8 @@ from nbody import Orbital
 
 FONTE_2D = glut.GLUT_BITMAP_HELVETICA_12  # pyright: ignore
 FONTE_3D = glut.GLUT_STROKE_ROMAN  # pyright: ignore
+
+log = logging.getLogger(__name__)
 
 
 def desenhar_interface() -> None:
@@ -66,7 +69,7 @@ def desenhar_interface() -> None:
     desenhar_texto(f"Tempo simulado: {t}", 20, altura - 130, cor=e.cor_fg)
 
     if e.pausado:
-        desenhar_texto("PAUSADO", largura / 2 - 20, altura - 30, cor=e.cor_fg)
+        desenhar_texto("PAUSADO", largura - 80, altura - 30, cor=e.cor_fg)
 
     if e.corpo_foco is not None:
         desenhar_texto(f"Foco: {e.corpo_foco.nome}", 20, altura - 130, cor=e.cor_fg)
@@ -143,10 +146,10 @@ def desenhar_regua(regua: Regua) -> None:
     gl.glDisable(gl.GL_LINE_STIPPLE)
 
     gl.glBegin(gl.GL_LINES)
-    gl.glVertex3f(regua.p1.x, regua.p1.y, regua.p1.z - 0.05)
-    gl.glVertex3f(regua.p1.x, regua.p1.y, regua.p1.z + 0.05)
-    gl.glVertex3f(regua.p2.x, regua.p2.y, regua.p2.z - 0.05)
-    gl.glVertex3f(regua.p2.x, regua.p2.y, regua.p2.z + 0.05)
+    gl.glVertex3f(regua.p1.x, regua.p1.y, regua.p1.z - 0.01)
+    gl.glVertex3f(regua.p1.x, regua.p1.y, regua.p1.z + 0.01)
+    gl.glVertex3f(regua.p2.x, regua.p2.y, regua.p2.z - 0.01)
+    gl.glVertex3f(regua.p2.x, regua.p2.y, regua.p2.z + 0.01)
     gl.glEnd()
 
     desenhar_texto(f"{regua.comprimento:.5f} UA", *(regua.p1 + regua.p2) * 0.5, cor=c.REGUA_COR)
@@ -390,6 +393,26 @@ def desenhar_trajetoria(orbital: Orbital) -> None:
 
     gl.glEnd()
     # gl.glDisable(gl.GL_LINE_STIPPLE)
+
+
+def desenhar_trajetoria_alt(orbital: Orbital) -> None:
+    """Desenha a trajetória do corpo orbital com uma cor alternativa."""
+    if not e.mostrar_trajetoria:
+        return
+
+    if len(orbital.trajetoria) < 2:
+        return
+
+    # mostrar pontos da trajetória ao invés de linhas
+
+    gl.glBegin(gl.GL_POINTS)
+
+    for i, ponto in enumerate(orbital.trajetoria):
+        alpha = min(1.0, i / len(orbital.trajetoria))  # 0.1 = 10% do comprimento da trajetória é gradiente
+        gl.glColor4f(*orbital.cor, alpha)  # Gradiente
+        gl.glVertex3f(*ponto)
+
+    gl.glEnd()
 
 
 def desenhar_vetor(pos: Point3D, vetor: Point3D, cor: Color | None = None, comprimento: float = 0.0) -> None:

@@ -301,6 +301,7 @@ def keyboard(key: bytes, x: int, y: int) -> None:
 
         case b"t":
             e.mostrar_trajetoria = not e.mostrar_trajetoria
+            log.info(f"Trajetórias {'mostradas' if e.mostrar_trajetoria else 'ocultadas'}.")
 
         case b"s":
             e.sizemode_atual = SizeMode(e.sizemode_atual.value % len(SizeMode) + 1)
@@ -316,6 +317,7 @@ def keyboard(key: bytes, x: int, y: int) -> None:
 
         case b"b":
             e.mostrar_caixa = not e.mostrar_caixa
+            log.info(f"Caixa delimitadora {'mostrada' if e.mostrar_caixa else 'ocultada'}.")
 
         case b"d":
             e.cor_bg, e.cor_fg = e.cor_fg, e.cor_bg
@@ -323,6 +325,7 @@ def keyboard(key: bytes, x: int, y: int) -> None:
 
         case b"i":
             e.mostrar_interface = not e.mostrar_interface
+            log.info(f"Interface {'mostrada' if e.mostrar_interface else 'ocultada'}.")
 
         case b"\t":  # tab
             if e.corpo_selecionado is None:
@@ -374,14 +377,20 @@ def mouse(button: int, state: int, x: int, y: int) -> None:
         if pos is not None:
             if e.regua_ponto is None:
                 e.regua_ponto = pos
+                log.info(f"Primeiro ponto da régua definido em {pos}.")
             elif a.distancia_3d(e.regua_ponto, pos) < 0.001:
                 e.reguas = []
                 e.regua_ponto = None
+                log.info("Réguas removidas.")
             else:
                 e.reguas.append(Regua(p1=e.regua_ponto, p2=pos))
                 e.regua_ponto = None
+                log.info(
+                    f"Régua adicionada: {e.reguas[-1].p1} -> {e.reguas[-1].p2} ({e.reguas[-1].comprimento:.3f} UA)."
+                )
                 if len(e.reguas) > c.MAX_REGUAS:
                     e.reguas.pop(0)
+                    log.info(f"Máximo de {c.MAX_REGUAS} réguas atingido. Removendo a mais antiga.")
 
 
 def mouse_move(x: int, y: int) -> None:
@@ -451,6 +460,9 @@ def main() -> None:
     registrar_callbacks()
     for corpo in criar_corpos():
         e.sistema.adicionar_corpo(corpo)
+
+    n_corpos = len(e.sistema.corpos)
+    log.info(f"Simulação iniciada com {n_corpos} corpos.")
     # e.sistema.referencial_baricentrico()  # centro de massa na origem e momento total zero (o Sol não fica parado)
     glut.glutMainLoop()
 

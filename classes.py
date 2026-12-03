@@ -125,6 +125,9 @@ class Point3D:
     def __neg__(self):
         return type(self)(-self.x, -self.y, -self.z)
 
+    def __str__(self):
+        return f"({self.x:.3f}, {self.y:.3f}, {self.z:.3f})"
+
     __rmul__ = __mul__
 
 
