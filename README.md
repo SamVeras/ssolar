@@ -38,9 +38,9 @@ python main.py
 ```
 ### 5. Controles
 
-## Teclas de atalho
-
 Botão esquerdo do mouse é utilizado para mover a câmera e selecionar corpos orbitais. O botão direito pode ser usado para criar 'réguas' para medir distâncias no plano XY. Utilize a roda do mouse para alterar o zoom da câmera, e Ctrl+Roda para alterar o campo de visão (FOV).
+
+#### Teclas de atalho
 
 | Tecla | Ação |
 |:---|:---|
