@@ -1,14 +1,13 @@
-import math
-
 # Unidades: UA, massa solar, ano. G = 4π² (convenção simplificada)
-GRAVITACAO: float = 4 * math.pi**2  # G em UA³ / (M_sol * ano²) [6.67430e-11 m^3 kg^-1 s^-2]
+# G em UA³ / (M_sol * ano²) [k² * 365,25² = 39,476926 UA³/ano² = 6.67430e-11 m^3 kg^-1 s^-2]
+GRAVITACAO: float = 0.01720209895**2 * 365.25**2  # aprox. 4 * math.pi**2
 UA: float = 149_597_870_700.0  # metros
 MASSA_SOLAR: float = 1.98847e30  # kg
 SUAVIZACAO: float = 1e-5  # Fator de suavização para evitar singularidades na força gravitacional
-TRAJETORIA_MAX: int = 100  # Número máximo de pontos na trajetória de um corpo orbital
+TRAJETORIA_MAX: int = 200  # Número máximo de pontos na trajetória de um corpo orbital
 TRAJETORIA_MIN_DIST: float = 1e-3  # Distância mínima entre pontos consecutivos da trajetória (UA)
 
-DIAS_POR_ANO: float = 365.25  # considerando anos bissextos # TODO utilizar uma escala menor ainda?
+DIAS_POR_ANO: float = 365.25  # considerando anos bissextos
 # 1461 = 6 horas [24h/6h = 4 passos/dia, 365.25 dias * 4 passos/dia = 1461 passos/ano]
 # 8766 = 1 hora [24h/1h = 24 passos/dia, 365.25 dias * 24 passos/dia = 8766 passos/ano]
 PASSOS_POR_ANO_LISTA: dict[str, int] = {
@@ -24,12 +23,8 @@ PASSOS_POR_ANO_LISTA: dict[str, int] = {
     "1min": 525_960,  # 1 minuto [24h/0.01667h = 1440 passos/dia, 365.25 dias * 1440 passos/dia = 525_960 passos/ano]
     "1seg": 31_557_600,  # 1 segundo [24h/0.0002778h = 86400 passos/dia, 365.25 dias * 86400 passos/dia = 31_557_600 passos/ano]
 }
-PASSOS_POR_ANO: int = PASSOS_POR_ANO_LISTA["1h"]  # Número de passos de integração por ano
+PASSOS_POR_ANO: int = PASSOS_POR_ANO_LISTA["6h"]  # Número de passos de integração por ano
 PASSOS_MIN_ORBITA: int = 100  # Órbitas com menos menos passos que isso são imprecisas/instáveis e são descartadas
 DT: float = 1.0 / PASSOS_POR_ANO  # Passo de integração (em anos)
 
 KMS_POR_UA_ANO: float = UA / (DIAS_POR_ANO * 24 * 3600 * 1000)  # ~ 4.74047
-
-# etc
-ANGULO_OURO: float = 180 * (3 - math.sqrt(5))
-ANGULO_OURO_RAD: float = math.radians(ANGULO_OURO)

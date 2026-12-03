@@ -5,6 +5,8 @@ from classes import Color, Point3D
 from nbody import Orbital
 
 # Nota: os dados de posição e velocidade são relacionados ao dia 01/12/2026, às 00:00:00 UTC
+# Vetores são centrados no Sol (500@10)
+
 
 log = logging.getLogger(__name__)
 
@@ -34,7 +36,7 @@ def criar_corpos() -> list[Orbital]:
     corpos.extend([criar_corpo(n, d, l=True) for n, d in LUAS.items()])
 
     # Verificar estabilidade das órbitas
-    for corpo in corpos:
+    for corpo in corpos:  # TODO ao invés de remover o corpo, podemos mudar o período para que a órbita seja estável, mas isso pode alterar a simulação
         if corpo.periodo > 0.0 and corpo.periodo * f.PASSOS_POR_ANO < f.PASSOS_MIN_ORBITA:
             log.warning(
                 f"Corpo {corpo.nome} com período orbital de {corpo.periodo:.6f} anos "

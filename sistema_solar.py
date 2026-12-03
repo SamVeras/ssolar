@@ -1,12 +1,11 @@
 import math
 
 from classes import Color, Point3D
-from fisica import ANGULO_OURO_RAD, DT, GRAVITACAO, PASSOS_MIN_ORBITA
+from fisica import DT, GRAVITACAO, PASSOS_MIN_ORBITA
 from nbody import Orbital
 
-# TODO: utilizar o JPL Horizons (ssd.jpl.nasa.gov/horizons) para obter dados precisos de órbitas (posição, velocidade, etc.) e outros sobre os corpos
-
-# No momento, a gente tem corpos fazendo órbitas que não são realistas, mas que são 'estáveis'. O cometa Halley por exemplo.
+ANGULO_OURO: float = 180 * (3 - math.sqrt(5))
+ANGULO_OURO_RAD: float = math.radians(ANGULO_OURO)
 
 
 def periodo_orbital(nome: str) -> float:

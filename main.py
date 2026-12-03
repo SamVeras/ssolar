@@ -10,7 +10,7 @@ import auxiliares as a
 import constantes as c
 import desenhar as d
 import estado as e
-import fisica
+import fisica as f
 from classes import (
     AxisMode,
     GridMode,
@@ -135,7 +135,7 @@ def timer(value: int) -> None:
     if not e.pausado:
         velocidade = c.VELOCIDADES[e.velocidade_tecla][1]  # anos simulados por segundo
 
-        dt = min(fisica.DT, velocidade * c.TIMER / 1000 / c.PASSOS_POR_TICK)
+        dt = min(f.DT, velocidade * c.TIMER / 1000 / c.PASSOS_POR_TICK)
         e.tempo_acumulado += delta_tempo * velocidade
 
         e.limitado_cpu = False
@@ -351,6 +351,8 @@ def mouse(button: int, state: int, x: int, y: int) -> None:
             else:
                 e.reguas.append(Regua(p1=e.regua_ponto, p2=pos))
                 e.regua_ponto = None
+                if len(e.reguas) > c.MAX_REGUAS:
+                    e.reguas.pop(0)
 
 
 def mouse_move(x: int, y: int) -> None:

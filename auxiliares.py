@@ -36,17 +36,6 @@ def unidades_por_pixel(altura: int, distancia_tela: float, fov: float) -> float:
     return 2 * distancia_tela * math.tan(math.radians(fov) / 2) / max(1, altura)
 
 
-def distancia_mouse_ponto3d(ponto: Point3D, mouse_x: int, mouse_y: int) -> float:
-    """Calcula a distância entre um ponto 3D e a posição do mouse na tela."""
-    ponto_tela = mundo_para_tela(ponto)
-    if ponto_tela is None:
-        return float("inf")  # ponto fora da tela
-
-    dx = ponto_tela.x - mouse_x
-    dy = ponto_tela.y - mouse_y
-    return math.sqrt(dx * dx + dy * dy)
-
-
 def mundo_para_tela(pos: Point3D) -> Point2D | None:
     """Converte coordenadas do mundo 3D para coordenadas da tela 2D."""
     mm = gl.glGetDoublev(gl.GL_MODELVIEW_MATRIX)

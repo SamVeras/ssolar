@@ -5,22 +5,12 @@ from typing import ClassVar
 
 import auxiliares as a
 from classes import Color, Point3D
-from fisica import GRAVITACAO, MASSA_SOLAR, SUAVIZACAO, TRAJETORIA_MAX, TRAJETORIA_MIN_DIST, UA
-
-# ================== FUNÇÕES AUXILIARES ================== #
-
-
-def calcular_raio(massa: float, densidade: float) -> float:
-    """Calcula o raio de uma esfera com base na massa e densidade."""
-    # raio = math.cbrt(3 * massa / (4 * math.pi * densidade))
-    raio = (3 * massa * MASSA_SOLAR / (4 * math.pi * densidade)) ** (1 / 3) / UA
-    return raio
-
+from fisica import GRAVITACAO, SUAVIZACAO, TRAJETORIA_MAX, TRAJETORIA_MIN_DIST
 
 # ======================== CLASSES ======================= #
 
 
-@dataclass
+@dataclass(eq=False)
 class Orbital:
     """Classe que representa um corpo orbital no sistema n-body."""
 
@@ -28,8 +18,8 @@ class Orbital:
     vel: Point3D = field(default=Point3D())  # Velocidade (vx, vy, vz) do corpo
     acc: Point3D = field(default=Point3D())  # Aceleração (ax, ay, az) do corpo
     massa: float = 0.0  # Massa do corpo
-    densidade: float = 1.0  # Densidade do corpo
-    raio: float = 1.0  # Raio da esfera do corpo, com base na massa e densidade
+    densidade: float = 0.5  # Densidade do corpo
+    raio: float = 0.5  # Raio da esfera do corpo, com base na massa e densidade
     nome: str = ""  # Nome do corpo (opcional, padrão: "Corpo #N" onde N é o número do corpo)
     cor: Color = field(default_factory=Color.rand)
     periodo: float = 1.0  # Período orbital (anos); a trajetória guarda cerca de 1 período (fallback = 1 ano)
@@ -43,7 +33,7 @@ class Orbital:
     @property
     def volume(self) -> float:
         """Calcula o volume da esfera do corpo com base na massa e densidade."""
-        return self.massa / self.densidade
+        return 4 / 3 * math.pi * self.raio**3
 
     def registrar_trajetoria(self, tempo: float) -> None:
         """Guarda a posição na trajetória a cada (periodo / TRAJETORIA_MAX) de tempo simulados."""
@@ -67,7 +57,6 @@ class Orbital:
             Orbital.contador += 1
             self.nome = f"Corpo #{Orbital.contador}"
 
-        # self.raio = calcular_raio(self.massa, self.densidade)
         self.trajetoria.append(self.pos)
 
 
