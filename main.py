@@ -47,10 +47,6 @@ def inicializar_janela() -> int:
     gl.glLineWidth(c.ESPESSURA_LINHAS)
     gl.glBlendFunc(gl.GL_SRC_ALPHA, gl.GL_ONE_MINUS_SRC_ALPHA)
 
-    if id < 1:
-        log.error("Falha ao criar a janela OpenGL.")
-        return id
-
     if gl.glGetString(gl.GL_VERSION) is not None:
         log.info(f"OpenGL versão: {gl.glGetString(gl.GL_VERSION)}")
 
@@ -148,9 +144,10 @@ def timer(value: int) -> None:
     if not e.pausado:
         velocidade = c.VELOCIDADES[e.velocidade_tecla][1]  # anos simulados por segundo
 
-        dt = min(f.DT, velocidade * c.TIMER / 1000 / c.PASSOS_POR_TICK)
-        e.tempo_acumulado += delta_tempo * velocidade
+        dt = min(f.DT, velocidade * c.TIMER / 1000 / c.PASSOS_POR_TICK, e.dt_maximo)  # anos simulados por tick
+        e.ultimo_dt = dt
 
+        e.tempo_acumulado += delta_tempo * velocidade
         e.limitado_cpu = False
         limite = time.perf_counter() + c.ORCAMENTO_SIMULACAO  # até quando podemos gastar em simular nessa chamada
         while e.tempo_acumulado >= dt:
@@ -448,6 +445,7 @@ def main() -> None:
     )
 
     if inicializar_janela() < 1:
+        log.error("Falha ao criar a janela OpenGL.")
         raise RuntimeError("Erro ao criar a janela do OpenGL.")
 
     registrar_callbacks()

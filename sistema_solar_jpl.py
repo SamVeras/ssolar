@@ -1,5 +1,7 @@
 import logging
 
+import auxiliares as a
+import estado as e
 import fisica as f
 from classes import Color, Point3D
 from nbody import Orbital
@@ -7,6 +9,9 @@ from nbody import Orbital
 # Nota: os dados de posição e velocidade são relacionados ao dia 01/12/2026, às 00:00:00 UTC
 # Vetores são centrados no Sol (500@10)
 
+AJUSTAR_DT_INSTAVEIS: bool = True
+# Ajusta uma variável de DT máximo para estabilizar órbitas com períodos pequenos. Por consequência, o passo de integração é menor, mas podemos incluir todas os corpos listados com órbitas estabilizadas.
+# Se desativado, o passo de integração é maior, e os corpos com órbitas de períodos pequenos demais são removidos.
 
 log = logging.getLogger(__name__)
 
@@ -35,15 +40,29 @@ def criar_corpos() -> list[Orbital]:
     corpos.extend([criar_corpo(n, d) for n, d in SONDAS.items()])
     corpos.extend([criar_corpo(n, d, l=True) for n, d in LUAS.items()])
 
+    periodo_min = f.PASSOS_MIN_ORBITA * f.DT  # anos
+    log.info(
+        f"DT padrão: {a.anos_para_tempo(f.DT)[0]}. "
+        f"Período orbital mínimo com {f.PASSOS_MIN_ORBITA} passos/órbita: {a.anos_para_tempo(periodo_min)[0]}."
+    )
+
     # Verificar estabilidade das órbitas
-    for corpo in corpos:  # TODO ao invés de remover o corpo, podemos mudar o período para que a órbita seja estável, mas isso pode alterar a simulação
+    for corpo in corpos[:]:  # iterar sobre uma cópia da lista para poder remover corpos instáveis
         if corpo.periodo > 0.0 and corpo.periodo * f.PASSOS_POR_ANO < f.PASSOS_MIN_ORBITA:
+            t_legivel = a.anos_para_tempo(corpo.periodo)[0]
             log.warning(
-                f"Corpo {corpo.nome} com período orbital de {corpo.periodo:.6f} anos "
-                f"tem menos de {f.PASSOS_MIN_ORBITA} passos por órbita ({corpo.periodo * f.PASSOS_POR_ANO:.2f}). "
-                "Órbita instável, descartando."
+                f"Corpo {corpo.nome} tem período de {t_legivel} e menos de {f.PASSOS_MIN_ORBITA} passos por órbita ({corpo.periodo * f.PASSOS_POR_ANO:.2f})."
             )
-            corpos.remove(corpo)
+
+            if not AJUSTAR_DT_INSTAVEIS:
+                log.warning(f"Removendo corpo {corpo.nome} da simulação.")
+                corpos.remove(corpo)
+
+    if AJUSTAR_DT_INSTAVEIS:
+        periodos = [c.periodo for c in corpos if c.periodo > 0.0]
+        e.dt_maximo = min(periodos) / f.PASSOS_MIN_ORBITA if periodos else float("inf")
+        t = a.anos_para_tempo(e.dt_maximo)
+        log.info(f"Maior dt permitido: {t[0]} (para {f.PASSOS_MIN_ORBITA} passos na órbita mais curta)")
 
     return corpos
 

@@ -34,7 +34,7 @@ VELOCIDADES: dict[bytes, tuple[str, float]] = {
 VELOCIDADE_PADRAO: bytes = b"4"
 
 # Janela
-WIN_TITLE: bytes = b"Interpolacao de Polinomios"
+WIN_TITLE: bytes = "Simulação do Sistema Solar".encode()
 WIN_WIDTH: int = 1200
 WIN_HEIGHT: int = 800
 

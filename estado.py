@@ -64,3 +64,6 @@ cor_bg: Color = WIN_BG_COLOR
 corpo_selecionado: Orbital | None = None
 reguas: list[Regua] = []
 regua_ponto: Point3D | None = None  # variável para armazenar o ponto inicial da régua
+
+dt_maximo: float = float("inf")  # Inicializado pelo sistema orbital na criação
+ultimo_dt: float = 0.0

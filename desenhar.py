@@ -7,7 +7,6 @@ import OpenGL.GLUT as glut
 import auxiliares as a
 import constantes as c
 import estado as e
-import fisica as f
 from classes import (
     AxisMode,
     Color,
@@ -51,7 +50,12 @@ def desenhar_interface() -> None:
 
     # ==================================================== #
 
-    desenhar_texto(f"Simulação N-Body, DT={f.DT:.5e}", 20, altura - 30, cor=e.cor_fg)
+    desenhar_texto(
+        f"{c.WIN_TITLE.decode()}, DT={a.anos_para_tempo(e.ultimo_dt)[0]} ({e.ultimo_dt:.3e})",
+        20,
+        altura - 30,
+        cor=e.cor_fg,
+    )
     desenhar_texto(f"FPS: {e.fps:.2f}", 20, altura - 50, cor=e.cor_fg)
     desenhar_texto(f"Número de corpos: {len(e.sistema.corpos)}", 20, altura - 70, cor=e.cor_fg)
     nome_velocidade = c.VELOCIDADES[e.velocidade_tecla][0]
@@ -90,17 +94,6 @@ def desenhar_texto(texto: str, x: float, y: float, z: float = 0.0, cor: Color | 
 
     gl.glRasterPos3f(x, y, z)
     glut.glutBitmapString(FONTE_2D, texto.encode("latin-1", errors="replace"))
-
-
-# def desenhar_texto_3d(texto: str, pos: Point3D, cor: Color | None = None, escala: float = 0.001) -> None:
-#     if cor is not None:
-#         gl.glColor3f(*cor)
-
-#     gl.glPushMatrix()
-#     gl.glTranslatef(*pos)
-#     gl.glScalef(escala, escala, escala)
-#     glut.glutStrokeString(FONTE_3D, texto.encode("latin-1", errors="replace"))
-#     gl.glPopMatrix()
 
 
 def mostrar_informacoes(orbital: Orbital) -> None:
